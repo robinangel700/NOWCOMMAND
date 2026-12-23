@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Felipa&family=IM+Fell+French+Canon:ital@0;1&family=IBM+Plex+Mono:wght@400;500;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@400;500;600;700;800;900&family=UnifrakturMaguntia&family=IM+Fell+French+Canon:ital@0;1&family=IBM+Plex+Mono:wght@400;500;600&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -9,8 +9,11 @@
   Only NOWCOMMAND's gold color carries over: #D4AF37, with #E5C158
   as its lighter gold. Gold stands everywhere Tiffany blue, aqua-teal,
   or pale mint would have stood. The lettering is the Royal Codes
-  lettering: Felipa for display, IM Fell French Canon for reading,
-  IBM Plex Mono for labels.
+  Blackletter features strongly: Grenze Gotisch carries every heading,
+  title, road name, navigation word, and button; UnifrakturMaguntia
+  carries the wordmark and illuminated initials. IM Fell French Canon
+  keeps long reading text readable, and IBM Plex Mono stays only for
+  exact small data.
 */
 :root {
   --nc-gold: #d4af37;
@@ -97,20 +100,39 @@ body {
     min-height: 100%;
   }
   h1, h2, h3, h4 {
-    font-weight: 400;
+    font-family: var(--brand-display-font, "Grenze Gotisch"), "UnifrakturMaguntia", Georgia, serif;
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: 0.01em;
+    text-wrap: balance;
+    overflow-wrap: break-word;
   }
+  h3, h4 { font-weight: 700; }
 }
 
-.font-display { font-family: var(--brand-display-font, "Felipa"), "IM Fell French Canon", Georgia, serif; }
+.font-display { font-family: var(--brand-display-font, "Grenze Gotisch"), "UnifrakturMaguntia", Georgia, serif; font-weight: 700; letter-spacing: 0.01em; }
+.font-blackletter { font-family: "UnifrakturMaguntia", "Grenze Gotisch", Georgia, serif; font-weight: 400; }
+.brand-wordmark { font-family: "UnifrakturMaguntia", "Grenze Gotisch", Georgia, serif; font-weight: 400; letter-spacing: 0.02em; line-height: 1; white-space: nowrap; }
+/* Illuminated initial: true blackletter opening every teaching and essay. */
+.drop-cap::first-letter {
+  font-family: "UnifrakturMaguntia", "Grenze Gotisch", Georgia, serif;
+  font-size: 3.4em;
+  line-height: 0.78;
+  float: left;
+  padding: 0.08em 0.14em 0 0;
+  color: var(--nc-forest);
+  text-shadow: 2px 2px 0 rgba(212, 175, 55, 0.55);
+}
 .font-body { font-family: var(--brand-body-font, "IM Fell French Canon"), Georgia, serif; }
 .font-mono { font-family: var(--brand-mono-font, "IBM Plex Mono"), monospace; }
 
 /* Small gold text on ivory cannot be read, so labels carry forest ink
    with a gold diamond. The gold itself is unchanged. */
 .overline {
-  font-family: var(--brand-mono-font, "IBM Plex Mono"), monospace;
-  font-size: 11px;
-  letter-spacing: 0.3em;
+  font-family: var(--brand-display-font, "Grenze Gotisch"), Georgia, serif;
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--nc-forest-soft);
 }
@@ -137,11 +159,11 @@ a.text-gold:hover, button.text-gold:hover {
 .btn-gold {
   background: var(--brand-gold, var(--nc-gold));
   color: var(--nc-forest);
-  font-family: var(--brand-mono-font, "IBM Plex Mono"), monospace;
-  font-size: 13px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  font-weight: 600;
+  font-family: var(--brand-display-font, "Grenze Gotisch"), Georgia, serif;
+  font-size: 19px;
+  letter-spacing: 0.03em;
+  text-transform: none;
+  font-weight: 700;
   padding: 14px 28px;
   border-radius: 2px;
   transition: all 0.3s ease;
@@ -156,15 +178,16 @@ a.text-gold:hover, button.text-gold:hover {
   background: var(--brand-gold-hi, var(--nc-gold-hi));
   box-shadow: 0 14px 32px rgba(212, 175, 55, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.45);
 }
+.btn-gold.btn-sm, .btn-ghost.btn-sm { font-size: 17px; padding: 8px 18px; }
 .btn-ghost {
   background: rgba(251, 248, 241, 0.72);
   color: var(--nc-forest);
   border: 1px solid var(--brand-gold, var(--nc-gold));
-  font-family: var(--brand-mono-font, "IBM Plex Mono"), monospace;
-  font-size: 13px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  font-weight: 500;
+  font-family: var(--brand-display-font, "Grenze Gotisch"), Georgia, serif;
+  font-size: 19px;
+  letter-spacing: 0.03em;
+  text-transform: none;
+  font-weight: 700;
   padding: 13px 26px;
   border-radius: 2px;
   transition: all 0.25s;
@@ -259,9 +282,9 @@ textarea:focus { border-color: var(--brand-gold, var(--nc-gold)); }
 .scroll-hide::-webkit-scrollbar-thumb { background: var(--nc-line); }
 .scroll-hide::-webkit-scrollbar-thumb:hover { background: var(--brand-gold, var(--nc-gold)); }
 
-.legal-prose h1{font-family:"Felipa",Georgia,serif;font-size:2.2rem;color:var(--nc-forest);margin:2rem 0 1rem;border-bottom:1px solid var(--nc-gold);padding-bottom:.4rem}
-.legal-prose h2{font-family:"Felipa",Georgia,serif;font-size:1.7rem;color:var(--nc-forest);margin:1.5rem 0 0.75rem}
-.legal-prose h3{font-family:"IM Fell French Canon",Georgia,serif;font-size:1.25rem;color:var(--nc-forest-soft);margin:1.25rem 0 0.5rem}
+.legal-prose h1{font-family:"Grenze Gotisch",Georgia,serif;font-weight:800;font-size:2.6rem;color:var(--nc-forest);margin:2rem 0 1rem;border-bottom:1px solid var(--nc-gold);padding-bottom:.4rem}
+.legal-prose h2{font-family:"Grenze Gotisch",Georgia,serif;font-weight:700;font-size:2rem;color:var(--nc-forest);margin:1.5rem 0 0.75rem}
+.legal-prose h3{font-family:"Grenze Gotisch",Georgia,serif;font-weight:700;font-size:1.55rem;color:var(--nc-forest-soft);margin:1.25rem 0 0.5rem}
 .legal-prose p{margin:0.85rem 0}
 .legal-prose ul{padding-left:1.5rem;margin:0.5rem 0}
 .legal-prose li{margin:0.3rem 0;list-style:disc}

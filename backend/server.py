@@ -42,7 +42,7 @@ async def lifespan(_app: FastAPI):
     from seed import seed_all
     await seed_all()
     pdf_service.ensure_pdf(force=True)
-    welcome_book.ensure_pdf()
+    welcome_book.ensure_pdf(force=True)
     # Load admin email-template overrides into the in-memory cache so triggers use them.
     try:
         import email_templates as _et
@@ -2139,15 +2139,16 @@ DEFAULT_BRAND = {
     "tagline": "What you carry must be received. The way in, designed.",
     # Only NOWCOMMAND's gold color carries over. The rest follows
     # unlockroyalcodes.com: ivory parchment, near-black forest ink,
-    # Felipa display lettering, IM Fell French Canon reading type,
-    # and IBM Plex Mono labels. Gold stands where Tiffany blue would.
+    # Blackletter features strongly: Grenze Gotisch display lettering,
+    # IM Fell French Canon reading type, IBM Plex Mono for exact data.
+    # Gold stands where Tiffany blue would.
     "primary_hex": "#D4AF37",
     "primary_hi_hex": "#E5C158",
     "ink_hex": "#14231B",
     "bg_hex": "#F3EDE0",
     "surface_hex": "#FBF8F1",
     "border_hex": "#D8C9A3",
-    "display_font": "Felipa",
+    "display_font": "Grenze Gotisch",
     "body_font": "IM Fell French Canon",
     "mono_font": "IBM Plex Mono",
     "logo_url": "",
@@ -2157,20 +2158,22 @@ DEFAULT_BRAND = {
 # carries these defaults is migrated to the new system on read, while
 # any genuinely custom admin choice is left alone.
 LEGACY_BRAND_DEFAULTS = {
-    "ink_hex": "#F2EFE9",
-    "bg_hex": "#0A0A0A",
-    "surface_hex": "#121212",
-    "border_hex": "#332D21",
-    "display_font": "Cormorant Garamond",
-    "body_font": "Outfit",
-    "mono_font": "JetBrains Mono",
+    "ink_hex": {"#F2EFE9"},
+    "bg_hex": {"#0A0A0A"},
+    "surface_hex": {"#121212"},
+    "border_hex": {"#332D21"},
+    # Felipa was the first overhaul's display face; Robin then directed
+    # that blackletter feature strongly, so a stored Felipa migrates too.
+    "display_font": {"Cormorant Garamond", "Felipa"},
+    "body_font": {"Outfit"},
+    "mono_font": {"JetBrains Mono"},
 }
 
 
 def _brand_with_defaults(stored):
     brand = {**DEFAULT_BRAND, **(stored or {})}
-    for key, legacy in LEGACY_BRAND_DEFAULTS.items():
-        if str(brand.get(key, "")).lower() == legacy.lower():
+    for key, legacy_values in LEGACY_BRAND_DEFAULTS.items():
+        if str(brand.get(key, "")).lower() in {v.lower() for v in legacy_values}:
             brand[key] = DEFAULT_BRAND[key]
     return brand
 

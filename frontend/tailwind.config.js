@@ -10,7 +10,8 @@ module.exports = {
         sm: "calc(var(--radius) - 4px)",
       },
       fontFamily: {
-        display: ["Felipa", "IM Fell French Canon", "Georgia", "serif"],
+        display: ["Grenze Gotisch", "UnifrakturMaguntia", "Georgia", "serif"],
+        blackletter: ["UnifrakturMaguntia", "Grenze Gotisch", "Georgia", "serif"],
         body: ["IM Fell French Canon", "Georgia", "serif"],
         mono: ["IBM Plex Mono", "monospace"],
       },

@@ -6,6 +6,7 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, PageBreak
 from reportlab.lib.units import inch
 from reportlab.lib.enums import TA_LEFT, TA_CENTER
+from services.blackletter_fonts import register_blackletter
 
 OUT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "static", "downloads")
 PDF_PATH = os.path.join(OUT_DIR, "keeper_the_house_that_holds.pdf")
@@ -21,20 +22,24 @@ def ensure_pdf(force: bool = False) -> str:
                             topMargin=1.0 * inch, bottomMargin=0.9 * inch,
                             title="The House That Holds — NOWCOMMAND")
     styles = getSampleStyleSheet()
+    fonts = register_blackletter()
+    blackletter = fonts["GrenzeGotisch-ExtraBold"]
+    blackletter_bold = fonts["GrenzeGotisch-Bold"]
+    wordmark = fonts["UnifrakturMaguntia"]
     gold = HexColor("#D4AF37")
     cream = HexColor("#14231B")
     muted = HexColor("#46554C")
 
-    cover_title = ParagraphStyle("ctitle", parent=styles["Title"], fontName="Times-Bold",
-                                 fontSize=46, leading=54, alignment=TA_LEFT, textColor=cream)
+    cover_title = ParagraphStyle("ctitle", parent=styles["Title"], fontName=blackletter,
+                                 fontSize=58, leading=60, alignment=TA_LEFT, textColor=cream)
     cover_sub = ParagraphStyle("csub", parent=styles["Normal"], fontName="Helvetica-Oblique",
                                fontSize=14, leading=20, textColor=muted)
-    over = ParagraphStyle("over", parent=styles["Normal"], fontName="Courier-Bold",
-                          fontSize=10, leading=14, textColor=gold, spaceAfter=8)
-    chapter = ParagraphStyle("ch", parent=styles["Heading1"], fontName="Times-Bold",
-                             fontSize=28, leading=34, textColor=cream, spaceBefore=24, spaceAfter=12)
-    h2 = ParagraphStyle("h2", parent=styles["Heading2"], fontName="Times-Bold",
-                        fontSize=16, leading=20, textColor=cream, spaceBefore=14, spaceAfter=6)
+    over = ParagraphStyle("over", parent=styles["Normal"], fontName=blackletter_bold,
+                          fontSize=14, leading=18, textColor=gold, spaceAfter=8)
+    chapter = ParagraphStyle("ch", parent=styles["Heading1"], fontName=blackletter,
+                             fontSize=36, leading=40, textColor=cream, spaceBefore=24, spaceAfter=12)
+    h2 = ParagraphStyle("h2", parent=styles["Heading2"], fontName=blackletter_bold,
+                        fontSize=22, leading=26, textColor=cream, spaceBefore=14, spaceAfter=6)
     body = ParagraphStyle("body", parent=styles["BodyText"], fontName="Helvetica",
                           fontSize=11, leading=17, textColor=cream, spaceAfter=10)
     quote = ParagraphStyle("quote", parent=styles["BodyText"], fontName="Helvetica-Oblique",
@@ -47,7 +52,7 @@ def ensure_pdf(force: bool = False) -> str:
         canv.setStrokeColor(gold)
         canv.setLineWidth(0.5)
         canv.rect(0.5 * inch, 0.5 * inch, LETTER[0] - 1 * inch, LETTER[1] - 1 * inch, stroke=1, fill=0)
-        canv.setFont("Courier", 8)
+        canv.setFont(wordmark, 13)
         canv.setFillColor(gold)
         canv.drawString(0.9 * inch, 0.65 * inch, "THE HOUSE THAT HOLDS // ROBIN ANGEL")
         canv.drawRightString(LETTER[0] - 0.9 * inch, 0.65 * inch, f"PAGE {doc_.page}")

@@ -153,7 +153,7 @@ export function ArticleDetail() {
         </div>
         <div className="gold-line my-10"/>
         <div className="prose prose-invert max-w-none">
-          <div className="whitespace-pre-wrap font-body text-lg leading-[1.8] text-cream/90">{a.body_md}</div>
+          <div className="drop-cap whitespace-pre-wrap font-body text-lg leading-[1.8] text-cream/90">{a.body_md}</div>
         </div>
 
         {a.sales_copy_md && (

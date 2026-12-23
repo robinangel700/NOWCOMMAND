@@ -102,7 +102,7 @@ export function DropDetail() {
         )}
 
         <div className="mt-10 prose prose-invert max-w-none">
-          <article className="whitespace-pre-wrap font-body text-base sm:text-lg leading-[1.8] text-cream/90">{d.body_md}</article>
+          <article className="drop-cap whitespace-pre-wrap font-body text-base sm:text-lg leading-[1.8] text-cream/90">{d.body_md}</article>
         </div>
 
         {d.related_links && d.related_links.length > 0 && (

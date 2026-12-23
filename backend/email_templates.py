@@ -226,7 +226,7 @@ def _monthly_summary(ctx: Dict) -> Tuple[str, str]:
     fe = ctx.get("frontend", "")
     matters = "".join(f"<li>{m}</li>" for m in ctx.get("matters", []))
     ignore = "".join(f"<li>{i}</li>" for i in ctx.get("ignore", []))
-    h3 = "color:#14231B;font-family:Felipa,Georgia,serif;border-bottom:1px solid #D4AF37;padding-bottom:6px"
+    h3 = "color:#14231B;font-family:'Grenze Gotisch',Georgia,serif;font-size:24px;font-weight:700;border-bottom:1px solid #D4AF37;padding-bottom:6px"
     return (
         "NOWCOMMAND. The monthly Keeping Letter",
         wrap_html(

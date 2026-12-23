@@ -1017,7 +1017,7 @@ function BrandTab() {
       </div>
     </div>
   );
-  const fontOptions = ["Felipa","IM Fell French Canon","IBM Plex Mono","Cinzel","Cormorant Garamond","Lato","Inter"];
+  const fontOptions = ["Grenze Gotisch","UnifrakturMaguntia","IM Fell French Canon","IBM Plex Mono","Cinzel","Cormorant Garamond"];
   const fontField = (k, label) => (
     <div>
       <label className="overline">{label}</label>
@@ -1043,7 +1043,7 @@ function BrandTab() {
         <div className="overline mb-3">// LIVE PREVIEW</div>
         <div style={{background:b.bg_hex,color:b.ink_hex,padding:24,borderRadius:0,border:`1px solid ${b.border_hex}`}}>
           <div style={{color:b.primary_hex,fontFamily:"IBM Plex Mono",letterSpacing:"0.3em",fontSize:11,marginBottom:8}}>// {b.site_name?.toUpperCase()}</div>
-          <div style={{fontFamily:b.display_font || "Felipa",fontSize:32,lineHeight:1.1}}>What you carry must be received.</div>
+          <div style={{fontFamily:b.display_font || "Grenze Gotisch",fontSize:32,lineHeight:1.1}}>What you carry must be received.</div>
           <button style={{background:b.primary_hex,color:b.ink_hex,padding:"12px 24px",marginTop:16,letterSpacing:"0.12em",textTransform:"uppercase",fontSize:12,fontFamily:b.body_font || "IM Fell French Canon",border:0}}>Sample button</button>
         </div>
       </div>

@@ -89,7 +89,7 @@ export default function Landing() {
         <div className="relative max-w-7xl mx-auto px-6 lg:px-10 py-32 grid lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-8 animate-fade-up">
             <div className="overline mb-6" data-testid="hero-overline">NOWCOMMAND · A PRIVATE ROOM FOR KEEPERS</div>
-            <h1 className="font-display text-5xl md:text-7xl lg:text-8xl leading-[0.95] tracking-tight text-cream">
+            <h1 className="font-display font-black text-6xl md:text-8xl lg:text-9xl leading-[0.92] tracking-tight text-cream">
               What you carry<br />
               must be <span className="bg-gold-grad">received</span>.
             </h1>
@@ -154,7 +154,7 @@ export default function Landing() {
               <div key={r.key} className="bg-void p-8 md:p-10 flex flex-col">
                 <r.icon className="w-7 h-7 text-gold mb-5" />
                 <div className="overline mb-3">{r.first}</div>
-                <h3 className="font-display text-3xl text-cream leading-tight">{r.name}</h3>
+                <h3 className="font-display font-extrabold text-4xl text-cream leading-tight">{r.name}</h3>
                 <p className="text-textMuted mt-4 leading-relaxed">{r.who}</p>
                 <p className="text-textMuted mt-4 leading-relaxed">{r.broken}</p>
                 <div className="gold-line my-6" />

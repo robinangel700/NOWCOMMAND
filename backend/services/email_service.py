@@ -80,7 +80,7 @@ def wrap_html(title: str, body_html: str, cta_url: Optional[str] = None, cta_lab
     <html><body style="margin:0;padding:0;background:#F3EDE0;color:#14231B;font-family:'IM Fell French Canon',Georgia,serif">
       <div style="max-width:600px;margin:0 auto;padding:48px 32px">
         <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.3em;color:#46554C;text-transform:uppercase;margin-bottom:24px">NOWCOMMAND // Robin Angel</div>
-        <h1 style="font-family:Felipa,Georgia,serif;font-size:36px;line-height:1.1;color:#14231B;margin:0 0 24px 0;font-weight:600">{title}</h1>
+        <h1 style="font-family:'Grenze Gotisch',Georgia,serif;font-size:44px;font-weight:800;line-height:1.1;color:#14231B;margin:0 0 24px 0">{title}</h1>
         <div style="font-size:16px;line-height:1.7;color:#46554C">{body_html}</div>
         {cta}
         <hr style="border:none;border-top:1px solid #D4AF37;margin:48px 0 24px 0"/>
