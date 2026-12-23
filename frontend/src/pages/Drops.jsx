@@ -1,3 +1,4 @@
+import Markdown from "../components/Markdown";
 // DropDetail with YouTube embed, transcript, related links, drop comments that cross-post to community.
 import { useEffect, useState, useRef } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
@@ -44,7 +45,7 @@ export function DropDetail() {
   };
   const saveNote = async () => {
     setBusy(true);
-    try { await api.post("/notes", { drop_id: id, body: noteBody }); toast.success("Saved in your private margin"); }
+    try { await api.post("/notes", { drop_id: id, body: noteBody }); toast.success("Note saved (private)"); }
     catch (e) { console.error("Save note failed", e); toast.error("Could not save"); }
     setBusy(false);
   };
@@ -61,7 +62,7 @@ export function DropDetail() {
       await api.post(`/drops/${id}/comments`, { body: commentBody, cross_post_to_community: crossPost });
       setCommentBody("");
       loadComments();
-      toast.success(crossPost ? "Placed in the room" : "Placed under this teaching");
+      toast.success(crossPost ? "Posted & shared to community" : "Posted on this drop");
     } catch (e) { console.error("Post comment failed", e); toast.error("Could not post"); }
   };
   const delComment = async (cid) => {
@@ -73,7 +74,7 @@ export function DropDetail() {
     <div className="min-h-screen px-4 sm:px-6 lg:px-10 py-8 sm:py-12">
       <div className="max-w-4xl mx-auto">
         <button onClick={() => nav(-1)} className="overline flex items-center gap-2 mb-6"><ChevronLeft className="w-4 h-4"/>Back</button>
-        <div className="overline mb-3">{d.tags?.[0] || "SATURDAY TEACHING"} {d.quick_win && "· SHORT TEACHING"}</div>
+        <div className="overline mb-3">{d.foundational ? "FOUNDATIONAL" : "TRANSMISSION"} {d.quick_win && "// QUICK WIN"}</div>
         <h1 className="font-display text-4xl sm:text-5xl md:text-6xl text-cream leading-[1.05]">{d.title}</h1>
         <div className="flex items-center gap-4 mt-4 flex-wrap">
           <span className="text-xs font-mono text-textDim">{fmt.datetime(d.published_at || d.scheduled_for)}</span>
@@ -102,12 +103,12 @@ export function DropDetail() {
         )}
 
         <div className="mt-10 prose prose-invert max-w-none">
-          <article className="drop-cap whitespace-pre-wrap font-body text-base sm:text-lg leading-[1.8] text-cream/90">{d.body_md}</article>
+          <Markdown>{d.body_md}</Markdown>
         </div>
 
         {d.related_links && d.related_links.length > 0 && (
           <div className="mt-10 panel p-6">
-            <div className="overline mb-3">KEPT BESIDE THIS TEACHING</div>
+            <div className="overline mb-3">// RELATED LINKS</div>
             <ul className="space-y-2">
               {d.related_links.map((l) => (
                   <li key={l.url || l.title}><a href={l.url} target="_blank" rel="noreferrer" className="text-gold hover:underline flex items-center gap-2"><ExternalLink className="w-3 h-3"/>{l.title || l.url}</a></li>
@@ -118,14 +119,14 @@ export function DropDetail() {
 
         {d.transcript_md && (
           <details className="mt-10 panel p-6">
-            <summary className="overline cursor-pointer">TRANSCRIPT</summary>
-            <div className="mt-4 whitespace-pre-wrap text-cream/85 leading-relaxed text-sm">{d.transcript_md}</div>
+            <summary className="overline cursor-pointer">// TRANSCRIPT (click to expand)</summary>
+            <Markdown className="mt-4">{d.transcript_md}</Markdown>
           </details>
         )}
 
         {data.quiz && (
           <div className="mt-16 panel p-6 sm:p-8">
-            <div className="overline mb-3">ONE HONEST TEST</div>
+            <div className="overline mb-3">// QUIZ</div>
             <h2 className="font-display text-2xl sm:text-3xl text-cream mb-6">{data.quiz.title}</h2>
             <div className="space-y-6">
               {data.quiz.questions.map((q, i) => (
@@ -150,15 +151,15 @@ export function DropDetail() {
         )}
 
         <div className="mt-16">
-          <div className="overline mb-3">YOUR PRIVATE MARGIN</div>
+          <div className="overline mb-3">// YOUR PRIVATE NOTE</div>
           <p className="text-textDim text-xs font-mono mb-3">Only you can see this. Not posted to community.</p>
-          <textarea data-testid="note-textarea" rows={5} value={noteBody} onChange={(e) => setNoteBody(e.target.value)} placeholder="Name the situation as it truly is. What is the one exact move?"/>
+          <textarea data-testid="note-textarea" rows={5} value={noteBody} onChange={(e) => setNoteBody(e.target.value)} placeholder="What landed? What do you need to act on?"/>
           <button data-testid="note-save" onClick={saveNote} disabled={busy} className="btn-gold mt-4">Save note</button>
         </div>
 
         <div className="mt-16">
-          <div className="overline mb-3">IN THE ROOM</div>
-          <h3 className="font-display text-2xl text-cream mb-2">Speak plainly about this teaching</h3>
+          <div className="overline mb-3">// DROP DISCUSSION</div>
+          <h3 className="font-display text-2xl text-cream mb-2">Engage on this drop</h3>
           <p className="text-textDim text-xs font-mono mb-4">Comments here are public. Tick the box to also cross-post to the community feed.</p>
           <div className="space-y-3">
             {comments.map((c) => (
@@ -184,7 +185,7 @@ export function DropDetail() {
             {comments.length === 0 && <p className="text-textMuted text-sm">No comments yet.</p>}
           </div>
           <div className="mt-5 panel p-4">
-            <textarea data-testid="drop-comment-body" rows={3} value={commentBody} onChange={(e) => setCommentBody(e.target.value)} placeholder="What did you see? What will you test?"/>
+            <textarea data-testid="drop-comment-body" rows={3} value={commentBody} onChange={(e) => setCommentBody(e.target.value)} placeholder="Share what landed for you…"/>
             <div className="flex flex-wrap items-center justify-between gap-3 mt-3">
               <label className="text-xs font-mono uppercase tracking-[0.2em] text-textMuted flex items-center gap-2">
                 <input type="checkbox" checked={crossPost} onChange={(e) => setCrossPost(e.target.checked)} style={{width:16,height:16}}/>
@@ -208,16 +209,16 @@ export function DropsList() {
   return (
     <div className="min-h-screen px-4 sm:px-6 lg:px-10 py-12 sm:py-16">
       <div className="max-w-6xl mx-auto">
-        <div className="overline mb-4">THE TEACHINGS</div>
-        <h1 className="font-display text-4xl sm:text-5xl md:text-6xl text-cream">Every teaching, in its order.</h1>
+        <div className="overline mb-4">// THE ARCHIVE</div>
+        <h1 className="font-display text-4xl sm:text-5xl md:text-6xl text-cream">All drops</h1>
         <p className="text-textMuted mt-3">Saturday after Saturday. The vault stays open while your seat does.</p>
-        <h2 className="font-display text-2xl text-cream mt-16 mb-4">Placed in the room</h2>
+        <h2 className="font-display text-2xl text-cream mt-16 mb-4">Published</h2>
         <div className="space-y-3">
           {published.map((d) => (
             <Link key={d.id} to={`/drops/${d.id}`} className="block panel p-6 hover:border-borderGoldHi">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <div className="overline mb-1">{d.tags?.[0] || "SATURDAY TEACHING"} {d.quick_win && "· SHORT TEACHING"}</div>
+                  <div className="overline mb-1">{d.foundational ? "FOUNDATIONAL" : "FULL"} {d.quick_win && "// QUICK WIN"}</div>
                   <h3 className="font-display text-2xl text-cream">{d.title}</h3>
                   {d.insight_preview && <p className="text-textMuted text-sm mt-1">{d.insight_preview}</p>}
                 </div>
@@ -229,7 +230,7 @@ export function DropsList() {
         </div>
         {upcoming.length > 0 && (
           <>
-            <h2 className="font-display text-2xl text-cream mt-16 mb-4">Placed next</h2>
+            <h2 className="font-display text-2xl text-cream mt-16 mb-4">Coming soon</h2>
             <div className="space-y-3">{upcoming.map((d) => (
               <div key={d.id} className="panel p-6 opacity-70">
                 <div className="flex items-center gap-3 mb-1"><Hourglass className="w-4 h-4 text-gold animate-glow"/><div className="overline">SCHEDULED · {fmt.datetime(d.scheduled_for)}</div></div>
@@ -240,10 +241,10 @@ export function DropsList() {
         )}
         {locked.length > 0 && (
           <>
-            <h2 className="font-display text-2xl text-cream mt-16 mb-4">Single teachings, yours to keep</h2>
+            <h2 className="font-display text-2xl text-cream mt-16 mb-4">A-la-carte</h2>
             <div className="space-y-3">{locked.map((d) => (
               <Link key={d.id} to={`/drops/${d.id}`} className="block panel p-6 hover:border-borderGoldHi">
-                <div className="overline">{fmt.money(d.alacarte_price_cents)} · YOURS TO KEEP</div>
+                <div className="overline">SINGLE ASSET · {fmt.money(d.alacarte_price_cents)}</div>
                 <h3 className="font-display text-2xl text-cream">{d.title}</h3>
               </Link>))}</div>
           </>

@@ -3,28 +3,35 @@ import os
 import uuid
 from db import get_db, now_iso
 from auth import hash_password
+from seed_content import seed_content
 
 
 DEFAULT_CHECKLIST = [
-    ("Set your keeper profile", "Upload a profile picture, cover image, and one plain line about what you keep. Members see this on your posts and across the room.", "/admin?tab=profile"),
-    ("Read the nine founding teachings", "Three for the Collector-Patron, three for the Kingdom Steward, three for the Aesthete Worldbuilder. They are seeded and published. Edit any of them in Admin > Teachings.", "/admin?tab=drops"),
-    ("Write the next Saturday teaching", "One situation, the misread, the distinction, one exact move, one honest test. Schedule it for Saturday.", "/admin?tab=drops"),
-    ("Approve the manifesto and house rules", "Admin > Community. The founding words are seeded. Make them yours, in your own voice.", "/admin?tab=community"),
-    ("Write the next Tuesday letter", "One plain teaching for the Keeper who carries something consequential. Free readers receive it by email.", "/admin?tab=articles"),
-    ("Add one library piece", "Admin > Articles, mark it for the library. Deeper work for members, in the same plain words.", "/admin?tab=articles"),
-    ("Review every email in the room's voice", "Admin > Emails. Send a test of each one to yourself. Plain words, no pressure, no invented proof.", "/admin?tab=emails"),
-    ("Confirm Stripe is connected with live keys", "Checkout must be real before a seat can be taken. Check Admin > Launch.", "/admin?tab=launch"),
-    ("Confirm Resend is connected", "Until email is connected, messages queue in Admin > Email Log instead of reaching members.", "/admin?tab=launch"),
-    ("Set this month's Keeping Letter", "Admin > Summary. What matters, what to leave alone, one resource worth keeping.", "/admin?tab=summary"),
-    ("Open the room", "Admin > Launch. This starts the founder pricing window and opens public signup.", "/admin?tab=launch"),
+    ("Set your creator profile", "Upload a profile picture, cover image, and bio in Admin > Profile. Members see this on your posts and across the community.", "/admin?tab=profile"),
+    ("Upload the final Mammon Breaker PDF", "Drop the polished PDF into /app/backend/static/downloads/mammon_breaker_activation_codes.pdf then press 'Regenerate' in Admin > Launch.", "/admin?tab=launch"),
+    ("Write your One Page Manifesto", "Admin > Community > Manifesto. Members see it pinned in the community and on /about.", "/admin?tab=community"),
+    ("Approve the community house rules", "Admin > Community > Rules. Edit or accept defaults.", "/admin?tab=community"),
+    ("Write 3 free blog posts", "Admin > Articles > New. Mark vault=OFF. Free posts are the hero of the public site and drive opt-ins.", "/admin?tab=articles"),
+    ("Write 5 vault articles (members only)", "Admin > Articles > New, mark vault=ON. These are enticing previews on the public blog and full reads inside the membership.", "/admin?tab=articles"),
+    ("Schedule the first 4 Saturday drops", "Admin > Drops > New. Set scheduled_for to the next 4 Saturdays.", "/admin?tab=drops"),
+    ("Record 1 monthly quick-win asset (under 15 min)", "Upload as a Drop with Quick Win checked.", "/admin?tab=drops"),
+    ("Set up your first a-la-carte drop", "Drop form, set alacarte_price_cents to enable single-asset purchase.", "/admin?tab=drops"),
+    ("Customize your KingdomTitleDeed.com upsell", "Admin > Settings > Upsell (in Launch tab). Used for monthly upsell emails inside the membership.", "/admin?tab=launch"),
+    ("Review every pre-written email", "Admin > Emails. Send a test of each one to yourself. Override copy if you want.", "/admin?tab=emails"),
+    ("Confirm Stripe is connected with live keys", "Edit /app/backend/.env STRIPE_API_KEY to switch from test to live, then restart backend.", "/admin?tab=launch"),
+    ("Confirm Resend is connected", "Edit /app/backend/.env RESEND_API_KEY. Until set, emails queue in Admin > Email Log.", "/admin?tab=launch"),
+    ("Set this month's Executive Summary draft", "Admin > Summary. 3 bullets matters, 3 ignore, 1 resource. Save as draft.", "/admin?tab=summary"),
+    ("Press LAUNCH", "Admin > Launch. Starts the 3-week $44 promo window and unlocks public signup.", "/admin?tab=launch"),
 ]
 
 
 # Items added in later releases. Seeded only if missing by title.
 _LATER_ITEMS = [
-    "Set your keeper profile",
-    "Read the nine founding teachings",
-    "Review every email in the room's voice",
+    "Set your creator profile",
+    "Write 3 free blog posts",
+    "Write 5 vault articles (members only)",
+    "Customize your KingdomTitleDeed.com upsell",
+    "Review every pre-written email",
     "Confirm Resend is connected",
 ]
 
@@ -66,50 +73,35 @@ async def seed_all():
         "doors": {"open": True, "cap": int(os.environ.get("MEMBERSHIP_CAP", 300))},
         "manifesto": {"body_md": (
             "# The NOWCOMMAND Manifesto\n\n"
-            "What you carry must be received.\n\n"
-            "The way in was never designed. Here, we design it.\n\n"
-            "The Collector learns stewardship. The Steward builds a house that stands. "
-            "The Worldbuilder makes a path worthy of the work.\n\n"
-            "The right people know how to enter. The standard holds when you are not in the room.\n\n"
-            "*\u2014 Robin Angel*"
+            "We do not chase money. We assign it.\n\n"
+            "We do not negotiate with delay. We evict it.\n\n"
+            "We do not wait for the right time. We carry it.\n\n"
+            "We rule over the increase. We operate in Kairos. We rest as sovereigns.\n\n"
+            "Capital will not master us. Payroll will not frighten us. The work will not be rushed or underpriced.\n\n"
+            "*— Robin Angel*"
         )},
         "community_rules": {"body_md": (
-            "1. Speak plainly, as a keeper among keepers.\n"
-            "2. Bring the real situation. Leave the performance outside.\n"
-            "3. No selling, no pitching, no private pressure on members.\n"
-            "4. What is shared in this room stays in this room.\n"
-            "5. Correct with a way back, never with shame. Robin moderates the room."
+            "1. Speak from dominion, not from desperation.\n"
+            "2. Celebrate wins — even small ones — in the weekly thread.\n"
+            "3. No selling, no funnel-dumping, no DM-pitching members.\n"
+            "4. Confidentiality: what is shared here, stays here.\n"
+            "5. Robin reserves the right to moderate. Dominion energy only."
         )},
         "kingdom_upsell": {
-            "url": "https://unlockroyalcodes.com",
-            "headline": "The private library",
+            "url": "https://KingdomTitleDeed.com",
+            "headline": "The next step beyond NOWCOMMAND",
             "copy": (
-                "NOWCOMMAND is the room where Keepers practice the way in. "
-                "The Royal Codes is the private library behind it: 163 Codes, kept whole, "
-                "for the house, the standard, and the keeping."
+                "Once the codes activate, the next move is the Title Deed. "
+                "KingdomTitleDeed.com is where you go from commanding the increase "
+                "to legally inheriting the territory. Read it slowly. Then act."
             ),
         },
         "reminder_cadence": {"sales_posts_per_day": 2, "nurture_posts_per_day": 2},
-    }
-    # Founding content replaces the retired defaults. Robin confirmed
-    # there are no active subscribers, so the room is seeded whole.
-    _retired_markers = {
-        "manifesto": "We do not chase money. We assign it.",
-        "community_rules": "Speak from dominion, not from desperation.",
-        "kingdom_upsell": "KingdomTitleDeed",
     }
     for k, v in defaults.items():
         existing_s = await db.settings.find_one({"key": k})
         if not existing_s:
             await db.settings.insert_one({"key": k, "value": v, "updated_at": now_iso()})
-        elif k in _retired_markers and _retired_markers[k] in str(existing_s.get("value", {})):
-            await db.settings.update_one(
-                {"key": k}, {"$set": {"value": v, "updated_at": now_iso()}}
-            )
-
-    # ---- Founding teachings, essays, library pieces, and the three roads
-    from keeper_content import seed_keeper_content
-    await seed_keeper_content(db, now_iso)
 
     # ---- Indexes for affiliate collections
     for coll_name, index_fields in [
@@ -176,3 +168,4 @@ async def seed_all():
                 {"title": title, "$or": [{"link": {"$exists": False}}, {"link": ""}]},
                 {"$set": {"link": link}},
             )
+    await seed_content(db)

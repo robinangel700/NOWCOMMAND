@@ -1,5 +1,5 @@
 {
-  "theme": "Light \u2014 Royal Codes ivory, forest, and NOWCOMMAND gold",
+  "theme": "Dark",
   "archetype": "Archetype 5 (Luxury) - Prophetic & Sovereign",
   "design_philosophy": {
     "core_concept": "Cast out Mammon, Rule over the Increase. The aesthetic is sovereign, authoritative, and touched by gold. It feels like entering an ancient, high-tech divine vault. No generic SaaS purple, no rounded friendly corners.",
@@ -8,9 +8,9 @@
   },
   "typography": {
     "font_families": {
-      "headings": "'Felipa', Georgia, serif",
-      "body": "'IM Fell French Canon', Georgia, serif",
-      "mono": "'IBM Plex Mono', monospace"
+      "headings": "'Cormorant Garamond', serif",
+      "body": "'Outfit', sans-serif",
+      "mono": "'JetBrains Mono', monospace"
     },
     "scales": {
       "h1": "text-5xl md:text-6xl tracking-tighter leading-none font-bold",
@@ -21,22 +21,22 @@
       "small": "text-sm tracking-wide text-[#A39F98]",
       "overline": "text-xs uppercase tracking-[0.2em] font-mono text-[#D4AF37]"
     },
-    "google_fonts_url": "https://fonts.googleapis.com/css2?family=Felipa&family=IM+Fell+French+Canon:ital@0;1&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+    "google_fonts_url": "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
   },
   "colors": {
-    "background": "#F3EDE0",
-    "surface": "#FBF8F1",
-    "surface_elevated": "#F1E9DA",
-    "border": "#D8C9A3",
-    "border_highlight": "#D4AF37",
+    "background": "#0A0A0A",
+    "surface": "#121212",
+    "surface_elevated": "#1A1A1A",
+    "border": "#332D21",
+    "border_highlight": "#5C4B24",
     "primary": "#D4AF37",
     "primary_hover": "#E5C158",
-    "primary_foreground": "#14231B",
+    "primary_foreground": "#0A0A0A",
     "secondary": "#8C2727",
     "secondary_foreground": "#F2EFE9",
-    "text_primary": "#14231B",
-    "text_secondary": "#46554C",
-    "text_muted": "#68766C",
+    "text_primary": "#F2EFE9",
+    "text_secondary": "#A39F98",
+    "text_muted": "#66635D",
     "gold_gradient": "linear-gradient(135deg, #BF953F, #FCF6BA, #B38728, #FBF5B7, #AA771C)"
   },
   "spacing_and_layout": {

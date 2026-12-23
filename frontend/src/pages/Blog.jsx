@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import Markdown from "../components/Markdown";
 import { Link, useParams, useNavigate } from "react-router-dom";
 import { ArrowRight, Lock, Hourglass, Mail, ChevronLeft, Eye, Play, Quote } from "lucide-react";
 import { marked } from "marked";
@@ -22,30 +23,29 @@ export function BlogIndex() {
   const optin = async (e) => {
     e.preventDefault();
     if (!email) return;
-    try { await api.post("/public/lead", { email, source: "blog_index" }); toast.success("You are on the Tuesday list."); setEmail(""); }
+    try { await api.post("/public/lead", { email, source: "blog_index" }); toast.success("You're on the list. Watch your inbox."); setEmail(""); }
     catch (e) { console.error("Blog opt-in failed", e); toast.error("Could not subscribe"); }
   };
   return (
     <div className="min-h-screen px-6 lg:px-10 py-16">
       <div className="max-w-6xl mx-auto">
-        <div className="overline mb-4">ESSAYS FOR THE KEEPER</div>
+        <div className="overline mb-4">// THE NOWCOMMAND BLOG</div>
         <h1 className="font-display text-5xl md:text-7xl text-cream leading-[1.0]">
-          What you carry must be <span className="bg-gold-grad">received</span>.
+          Notes from the <span className="bg-gold-grad">dominion</span> table.
         </h1>
         <p className="text-textMuted text-lg max-w-2xl mt-6">
-          Essays for the Collector, the Steward, and the Worldbuilder. Read them freely, then decide in quiet.
-          The Saturday teachings and the library live inside the room.
+          Short, sharp pieces on money, Kairos, and the codes Robin transmits. Read these freely. The deeper material lives behind the threshold.
         </p>
 
         <form onSubmit={optin} className="mt-10 flex flex-wrap gap-3 max-w-xl panel p-5" data-testid="blog-optin">
           <div className="flex-1 min-w-[240px]">
-            <div className="overline mb-2 flex items-center gap-2"><Mail className="w-3 h-3"/>THE TUESDAY LETTER</div>
-            <input data-testid="blog-optin-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="your@email.com" />
+            <div className="overline mb-2 flex items-center gap-2"><Mail className="w-3 h-3"/>GET THE TUESDAY TRANSMISSION</div>
+            <input data-testid="blog-optin-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@dominion.com" />
           </div>
-          <button data-testid="blog-optin-submit" type="submit" className="btn-gold self-end">Receive the letter</button>
+          <button data-testid="blog-optin-submit" type="submit" className="btn-gold self-end">Subscribe</button>
         </form>
 
-        <h2 className="font-display text-3xl text-cream mt-20 mb-8">Free to read</h2>
+        <h2 className="font-display text-3xl text-cream mt-20 mb-8">Free reads</h2>
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-px bg-borderGold">
           {data.articles.map((a) => (
             <Link key={a.id} to={`/blog/${a.slug}`} data-testid={`article-${a.slug}`} className="bg-void p-7 group hover:bg-surface transition-colors">
@@ -70,25 +70,25 @@ export function BlogIndex() {
 
         {data.vault_peek.length > 0 && (
           <div className="mt-24">
-            <div className="overline mb-3">THE LIBRARY &middot; MEMBERS ONLY</div>
+            <div className="overline mb-3">// THE VAULT &middot; MEMBERS ONLY</div>
             <div className="flex items-baseline justify-between flex-wrap gap-4 mb-8">
-              <h2 className="font-display text-4xl md:text-5xl text-cream">Deeper pieces live in the room.</h2>
-              <Link to="/pricing" className="btn-gold">See the room and the price <ArrowRight className="w-4 h-4"/></Link>
+              <h2 className="font-display text-4xl md:text-5xl text-cream">What's behind the threshold.</h2>
+              <Link to="/pricing" className="btn-gold">Claim a seat <ArrowRight className="w-4 h-4"/></Link>
             </div>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-px bg-borderGold">
               {data.vault_peek.map((a) => (
                 <div key={a.id} className="bg-void p-7 relative overflow-hidden" data-testid={`vault-peek-${a.slug}`}>
-                  <div className="absolute top-4 right-4 flex items-center gap-1 overline"><Lock className="w-3 h-3"/>THE LIBRARY</div>
+                  <div className="absolute top-4 right-4 flex items-center gap-1 overline"><Lock className="w-3 h-3"/>VAULT</div>
                   {a.cover_image_url && (
                     <div className="h-44 -mx-7 -mt-7 mb-5 overflow-hidden">
                       <img src={a.cover_image_url} alt="" loading="lazy" className="w-full h-full object-cover opacity-60"/>
                     </div>
                   )}
-                  <div className="overline mb-3">{a.tags?.[0] || "THE LIBRARY"}</div>
+                  <div className="overline mb-3">{a.tags?.[0] || "TRANSMISSION"}</div>
                   <h3 className="font-display text-2xl text-cream leading-tight">{a.title}</h3>
                   <p className="text-textMuted text-sm mt-3 line-clamp-3">{a.excerpt}</p>
                   <div className="mt-4">
-                    <Link to="/pricing" className="overline text-gold hover:text-goldHi flex items-center gap-1">Enter the room <ArrowRight className="w-3 h-3"/></Link>
+                    <Link to="/pricing" className="overline text-gold hover:text-goldHi flex items-center gap-1">Unlock <ArrowRight className="w-3 h-3"/></Link>
                   </div>
                 </div>
               ))}
@@ -131,7 +131,7 @@ export function ArticleDetail() {
     try { await api.post("/public/lead", { email, source: slug }); toast.success("Subscribed."); setEmail(""); }
     catch (e) { console.error("Article opt-in failed", e); toast.error("Could not subscribe"); }
   };
-  if (notFound) return <div className="min-h-screen flex items-center justify-center"><div className="text-center"><div className="overline mb-2">// 404</div><h1 className="font-display text-4xl text-cream">Lost in transit</h1><button onClick={() => nav("/blog")} className="btn-gold mt-6">Back to the essays</button></div></div>;
+  if (notFound) return <div className="min-h-screen flex items-center justify-center"><div className="text-center"><div className="overline mb-2">// 404</div><h1 className="font-display text-4xl text-cream">Lost in transit</h1><button onClick={() => nav("/blog")} className="btn-gold mt-6">Back to blog</button></div></div>;
   if (!a) return <div className="min-h-screen flex items-center justify-center"><Hourglass className="w-6 h-6 text-gold animate-glow"/></div>;
   return (
     <article className="min-h-screen">
@@ -142,7 +142,7 @@ export function ArticleDetail() {
         </div>
       )}
       <div className={`max-w-3xl mx-auto px-6 lg:px-10 relative ${a.cover_image_url ? "-mt-32" : "mt-10"}`}>
-        <button onClick={() => nav("/blog")} className="overline flex items-center gap-2 mb-6"><ChevronLeft className="w-4 h-4"/>Back to the essays</button>
+        <button onClick={() => nav("/blog")} className="overline flex items-center gap-2 mb-6"><ChevronLeft className="w-4 h-4"/>Back to blog</button>
         <div className="overline mb-4">{(a.tags && a.tags[0]) || "ESSAY"} &middot; {fmt.date(a.published_at)}</div>
         <h1 className="font-display text-5xl md:text-7xl text-cream leading-[1.0]">{a.title}</h1>
         {a.subtitle && <p className="text-textMuted text-xl mt-4 leading-relaxed">{a.subtitle}</p>}
@@ -153,24 +153,24 @@ export function ArticleDetail() {
         </div>
         <div className="gold-line my-10"/>
         <div className="prose prose-invert max-w-none">
-          <div className="drop-cap whitespace-pre-wrap font-body text-lg leading-[1.8] text-cream/90">{a.body_md}</div>
+          <Markdown>{a.body_md}</Markdown>
         </div>
 
         {a.sales_copy_md && (
-          <div className="mt-16 panel p-8 md:p-10 border-gold/40" style={{ borderColor: "#D4AF37" }}>
-            <div className="overline mb-3">FROM ROBIN</div>
-            <div className="whitespace-pre-wrap font-body text-cream/95 leading-relaxed text-lg">{a.sales_copy_md}</div>
-            <Link to="/pricing" className="btn-gold mt-6">See the room and the price <ArrowRight className="w-4 h-4"/></Link>
+          <div className="mt-16 panel p-8 md:p-10 border-gold/40" style={{ borderColor: "#5C4B24" }}>
+            <div className="overline mb-3">// FROM ROBIN</div>
+            <Markdown>{a.sales_copy_md}</Markdown>
+            <Link to="/pricing" className="btn-gold mt-6">Claim a seat <ArrowRight className="w-4 h-4"/></Link>
           </div>
         )}
 
         <form onSubmit={optin} className="mt-12 panel p-6 md:p-8" data-testid="article-optin">
-          <div className="overline mb-2">{a.optin_headline || "THE TUESDAY LETTER"}</div>
-          <h3 className="font-display text-3xl text-cream mb-3">{a.optin_cta || "One plain teaching each Tuesday."}</h3>
+          <div className="overline mb-2">// {a.optin_headline || "STAY ON THE LIST"}</div>
+          <h3 className="font-display text-3xl text-cream mb-3">{a.optin_cta || "Get the Tuesday transmission"}</h3>
           <p className="text-textMuted mb-4">One short, sharp piece every Tuesday. No spam. Unsubscribe in one click.</p>
           <div className="flex flex-wrap gap-3">
-            <input data-testid="article-optin-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="your@email.com" className="flex-1 min-w-[220px]"/>
-            <button data-testid="article-optin-submit" className="btn-gold">Receive the letter</button>
+            <input data-testid="article-optin-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@dominion.com" className="flex-1 min-w-[220px]"/>
+            <button data-testid="article-optin-submit" className="btn-gold">Subscribe</button>
           </div>
         </form>
       </div>

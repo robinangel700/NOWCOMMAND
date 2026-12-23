@@ -38,14 +38,14 @@ export default function CheckoutSuccess() {
 
   const downloadPDF = async () => {
     try {
-      const resp = await api.get("/downloads/the_way_in", { responseType: "blob" });
+      const resp = await api.get("/downloads/mammon_breaker", { responseType: "blob" });
       const url = window.URL.createObjectURL(new Blob([resp.data], { type: "application/pdf" }));
       const a = document.createElement("a");
       a.href = url;
-      a.download = "NOWCOMMAND_The_Way_In.pdf";
+      a.download = "Mammon_Breaker_Activation_Codes.pdf";
       a.click();
       window.URL.revokeObjectURL(url);
-      toast.success("The Way In is downloading");
+      toast.success("Download started");
     } catch (e) { console.error("PDF download failed", e); toast.error("Could not download — try the dashboard"); }
   };
 
@@ -55,33 +55,33 @@ export default function CheckoutSuccess() {
         {status === "polling" && (
           <div className="text-center">
             <Hourglass className="w-8 h-8 text-gold animate-glow mx-auto mb-6" />
-            <h1 className="font-display text-4xl text-cream">Opening your seat…</h1>
-            <p className="text-textMuted mt-3">Stripe is confirming your payment. This takes a few seconds.</p>
+            <h1 className="font-display text-4xl text-cream">Sealing your seat…</h1>
+            <p className="text-textMuted mt-3">Stripe is finalizing. This takes a few seconds.</p>
           </div>
         )}
         {status === "paid" && tx && (
           <div className="panel p-10 animate-fade-up" data-testid="checkout-success-panel">
-            <div className="overline mb-4">WELCOME TO THE ROOM</div>
-            <h1 className="font-display text-5xl text-cream leading-none">Your seat is open.</h1>
+            <div className="overline mb-4">// THRESHOLD CROSSED</div>
+            <h1 className="font-display text-5xl text-cream leading-none">You're in.</h1>
             <p className="text-textMuted mt-4 leading-relaxed">
-              Your two books, <em>The Way In</em> and <em>The House That Holds</em>, are ready to download.
-              A welcome note has also been sent to <span className="text-cream">{user?.email}</span>.
+              Your seat is active. Your first transmission &mdash; <em>The Mammon Breaker Activation Codes</em> &mdash; is ready to download.
+              A copy has also been sent to <span className="text-cream">{user?.email}</span>.
             </p>
             <div className="gold-line my-8" />
             <div className="flex flex-wrap gap-4">
-              <button data-testid="download-pdf-now" onClick={downloadPDF} className="btn-gold"><Download className="w-4 h-4" /> The Way In</button>
+              <button data-testid="download-pdf-now" onClick={downloadPDF} className="btn-gold"><Download className="w-4 h-4" /> Activation Codes</button>
               <button data-testid="download-book-now" onClick={async () => {
                 try {
                   const resp = await api.get("/downloads/welcome_book", { responseType: "blob" });
                   const url = window.URL.createObjectURL(new Blob([resp.data], { type: "application/pdf" }));
-                  const a = document.createElement("a"); a.href = url; a.download = "NOWCOMMAND_The_House_That_Holds.pdf"; a.click(); window.URL.revokeObjectURL(url);
-                  toast.success("The House That Holds is downloading");
+                  const a = document.createElement("a"); a.href = url; a.download = "Dominion_Over_Mammon.pdf"; a.click(); window.URL.revokeObjectURL(url);
+                  toast.success("Book downloaded");
                 } catch (e) { console.error("Book download failed", e); toast.error("Could not download"); }
-              }} className="btn-ghost"><Download className="w-4 h-4" /> The House That Holds</button>
+              }} className="btn-ghost"><Download className="w-4 h-4" /> Welcome Book</button>
               <button data-testid="go-dashboard" onClick={() => nav("/dashboard")} className="btn-ghost">Enter your dashboard</button>
             </div>
             <ul className="mt-10 space-y-3 text-sm text-textMuted">
-              {["Choose your road in your dashboard.","Read the manifesto and the house rules.","Read the first teaching on your road and write one private note.","On Saturday, the next teaching will be placed in the room."].map((s) => (
+              {["Read the codes once tonight.","Open the Manifesto in the Community Vault.","Post in the Weekly Biggest Win thread.","Saturday's drop is already scheduled."].map((s) => (
                 <li key={s} className="flex gap-3"><Check className="w-4 h-4 text-gold mt-0.5"/>{s}</li>
               ))}
             </ul>
@@ -89,9 +89,9 @@ export default function CheckoutSuccess() {
         )}
         {(status === "expired" || status === "timeout" || status === "error") && (
           <div className="text-center">
-            <h1 className="font-display text-4xl text-cream">Your payment was not confirmed.</h1>
-            <p className="text-textMuted mt-3">Nothing more will be charged from this attempt. Return to the pricing page when you are ready, or write to Robin if a charge appears.</p>
-            <button onClick={() => nav("/pricing")} className="btn-gold mt-6">Return to the price</button>
+            <h1 className="font-display text-4xl text-cream">Something blocked the seal.</h1>
+            <p className="text-textMuted mt-3">Try again from the pricing page.</p>
+            <button onClick={() => nav("/pricing")} className="btn-gold mt-6">Back to pricing</button>
           </div>
         )}
       </div>

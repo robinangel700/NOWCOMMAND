@@ -10,26 +10,26 @@ import StewardIdentity from "./StewardIdentity";
 
 const TABS = [
   { id: "health", label: "Health", icon: Award },
-  { id: "wizard", label: "Opening the Room", icon: Rocket },
-  { id: "identity", label: "Keeping the Room", icon: HandHeart },
+  { id: "wizard", label: "Launch Wizard", icon: Rocket },
+  { id: "identity", label: "Steward Identity", icon: HandHeart },
   { id: "checklist", label: "Checklist", icon: CheckSquare },
-  { id: "drops", label: "Teachings", icon: Sparkles },
-  { id: "articles", label: "Essays and Library", icon: BookOpen },
-  { id: "testimonials", label: "Witnesses", icon: Award },
-  { id: "ad-copy", label: "Plain Invitations", icon: Megaphone },
-  { id: "steward-stewards", label: "Keepers Who Brought Keepers", icon: HandHeart },
+  { id: "drops", label: "Drops", icon: Sparkles },
+  { id: "articles", label: "Articles", icon: BookOpen },
+  { id: "testimonials", label: "Testimonials", icon: Award },
+  { id: "ad-copy", label: "Ad Copy", icon: Megaphone },
+  { id: "steward-stewards", label: "Steward of Stewards", icon: HandHeart },
   { id: "members", label: "Members", icon: Users },
-  { id: "leads", label: "Tuesday List", icon: AtSign },
-  { id: "summary", label: "Keeping Letter", icon: FileText },
-  { id: "community", label: "The Room", icon: MessageSquare },
-  { id: "reminders", label: "Quiet Notes", icon: Bell },
+  { id: "leads", label: "Leads", icon: AtSign },
+  { id: "summary", label: "Summary", icon: FileText },
+  { id: "community", label: "Community", icon: MessageSquare },
+  { id: "reminders", label: "Reminders", icon: Bell },
   { id: "emails", label: "Emails", icon: Mail },
   { id: "email-log", label: "Email Log", icon: Mail },
-  { id: "brand", label: "Look of the Room", icon: Palette },
-  { id: "pricing", label: "Price and Terms", icon: DollarSign },
-  { id: "notif-prefs", label: "My Notices", icon: Bell },
+  { id: "brand", label: "Brand & Visuals", icon: Palette },
+  { id: "pricing", label: "Pricing & Offers", icon: DollarSign },
+  { id: "notif-prefs", label: "My Notifications", icon: Bell },
   { id: "profile", label: "Profile", icon: UserCog },
-  { id: "launch", label: "Opening", icon: Rocket },
+  { id: "launch", label: "Launch", icon: Rocket },
 ];
 
 export default function Admin() {
@@ -44,7 +44,7 @@ export default function Admin() {
       <div className="max-w-7xl mx-auto">
         <div className="overline mb-3">// ROBIN'S PORTAL</div>
         <h1 className="font-display text-5xl text-cream">Creator Control Room</h1>
-        <p className="text-textMuted mt-2">The room, the teachings, and the Keepers, kept in good order.</p>
+        <p className="text-textMuted mt-2">Every operation. Every drop. Every member. One pane.</p>
 
         <div className="flex flex-wrap gap-px bg-borderGold mt-10 mb-10">
           {TABS.map((t) => (
@@ -119,9 +119,9 @@ function LaunchWizard({ onJump }) {
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-px bg-borderGold">
         {[
-          { l: "Active members", v: stats.members_active, sub: `${stats.members_full} full seats / ${stats.members_foundational} quieter tier` },
-          { l: "Teachings placed", v: stats.drops_published, sub: `${stats.drops} total` },
-          { l: "Articles published", v: stats.articles_published, sub: `${stats.vault_articles} in the library / ${stats.articles - stats.articles_published} drafts` },
+          { l: "Active members", v: stats.members_active, sub: `${stats.members_full} sovereign / ${stats.members_foundational} foundational` },
+          { l: "Drops published", v: stats.drops_published, sub: `${stats.drops} total` },
+          { l: "Articles published", v: stats.articles_published, sub: `${stats.vault_articles} vault / ${stats.articles - stats.articles_published} drafts` },
           { l: "Leads + Waitlist", v: stats.leads + stats.waitlist, sub: `${stats.leads} optins / ${stats.waitlist} waitlist` },
         ].map((s) => (
           <div key={s.l} className="bg-void p-6">
@@ -228,8 +228,8 @@ function DropForm({ initial, onSaved, onCancel }) {
       <div><label className="overline">// INSIGHT PREVIEW</label><input value={d.insight_preview} onChange={(e) => setD({ ...d, insight_preview: e.target.value })} placeholder="Teaser members see while it's upcoming" /></div>
       <div><label className="overline">// YOUTUBE URL (unlisted is fine — embeds with full controls)</label><input data-testid="drop-youtube" value={d.youtube_url || ""} onChange={(e) => setD({ ...d, youtube_url: e.target.value })} placeholder="https://www.youtube.com/watch?v=..." /></div>
       <div><label className="overline">// COVER IMAGE URL (used if no YouTube)</label><input value={d.media_url || ""} onChange={(e) => setD({ ...d, media_url: e.target.value })} placeholder="https://..." /></div>
-      <div><label className="overline">THE TEACHING (markdown, shown in full to members)</label><textarea rows={10} value={d.body_md} onChange={(e) => setD({ ...d, body_md: e.target.value })} required/></div>
-      <div><label className="overline">TRANSCRIPT, IF THERE IS ONE</label><textarea rows={5} value={d.transcript_md || ""} onChange={(e) => setD({ ...d, transcript_md: e.target.value })} placeholder="Paste the YouTube transcript here"/></div>
+      <div><label className="overline">// BODY (markdown — full body shown on the drop page)</label><textarea rows={10} value={d.body_md} onChange={(e) => setD({ ...d, body_md: e.target.value })} required/></div>
+      <div><label className="overline">// TRANSCRIPT (optional — collapsible on drop page)</label><textarea rows={5} value={d.transcript_md || ""} onChange={(e) => setD({ ...d, transcript_md: e.target.value })} placeholder="Paste the YouTube transcript here"/></div>
       <div>
         <label className="overline">// RELATED LINKS</label>
         <div className="space-y-2 mt-2">
@@ -245,15 +245,15 @@ function DropForm({ initial, onSaved, onCancel }) {
       </div>
       <div>
         <label className="overline">// COMMUNITY ANNOUNCEMENT (becomes a pinned gold-banner post when this drop publishes)</label>
-        <textarea data-testid="drop-announcement" rows={3} value={d.community_announcement || ""} onChange={(e) => setD({ ...d, community_announcement: e.target.value })} placeholder="One plain sentence placed in the room when this teaching is published."/>
+        <textarea data-testid="drop-announcement" rows={3} value={d.community_announcement || ""} onChange={(e) => setD({ ...d, community_announcement: e.target.value })} placeholder="A short message that lands in the community feed with a gold banner the moment this drop publishes."/>
       </div>
       <div className="grid sm:grid-cols-2 gap-4">
         <div><label className="overline">// SCHEDULED FOR</label><input type="datetime-local" value={d.scheduled_for ? d.scheduled_for.slice(0, 16) : ""} onChange={(e) => setD({ ...d, scheduled_for: e.target.value ? new Date(e.target.value).toISOString() : "" })}/></div>
         <div><label className="overline">// A-LA-CARTE CENTS</label><input type="number" value={d.alacarte_price_cents ?? ""} onChange={(e) => setD({ ...d, alacarte_price_cents: e.target.value })} placeholder="2700 = $27"/></div>
       </div>
       <div className="flex flex-wrap gap-4 items-center">
-        <label className="flex items-center gap-2 text-sm text-textMuted"><input type="checkbox" checked={d.foundational} onChange={(e) => setD({ ...d, foundational: e.target.checked })} style={{width:16,height:16}}/> Keep on the quieter tier</label>
-        <label className="flex items-center gap-2 text-sm text-textMuted"><input type="checkbox" checked={d.quick_win} onChange={(e) => setD({ ...d, quick_win: e.target.checked })} style={{width:16,height:16}}/> Short teaching, under fifteen minutes</label>
+        <label className="flex items-center gap-2 text-sm text-textMuted"><input type="checkbox" checked={d.foundational} onChange={(e) => setD({ ...d, foundational: e.target.checked })} style={{width:16,height:16}}/> Foundational</label>
+        <label className="flex items-center gap-2 text-sm text-textMuted"><input type="checkbox" checked={d.quick_win} onChange={(e) => setD({ ...d, quick_win: e.target.checked })} style={{width:16,height:16}}/> Quick Win</label>
       </div>
       <div className="flex gap-3 pt-3">
         <button type="submit" className="btn-gold">{initial?.id ? "Update drop" : "Create drop"}</button>
@@ -269,13 +269,13 @@ function Drops() {
   const [creating, setCreating] = useState(false);
   const load = () => api.get("/admin/drops").then((r) => setDrops(r.data.drops));
   useEffect(() => { load(); }, []);
-  const del = async (id) => { if (!window.confirm("Remove this teaching?")) return; await api.delete(`/admin/drops/${id}`); load(); };
+  const del = async (id) => { if (!window.confirm("Delete drop?")) return; await api.delete(`/admin/drops/${id}`); load(); };
   const publishNow = async (id) => { await api.patch(`/admin/drops/${id}`, { published: true, scheduled_for: null }); load(); };
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <div className="overline">{drops.length} TEACHINGS IN ALL</div>
-        {!creating && !editing && <button data-testid="new-drop" onClick={() => setCreating(true)} className="btn-gold"><Plus className="w-4 h-4"/> New teaching</button>}
+        <div className="overline">// {drops.length} drops total</div>
+        {!creating && !editing && <button data-testid="new-drop" onClick={() => setCreating(true)} className="btn-gold"><Plus className="w-4 h-4"/> New drop</button>}
       </div>
       {creating && <div className="mb-6"><DropForm onSaved={() => { setCreating(false); load(); }} onCancel={() => setCreating(false)} /></div>}
       {editing && <div className="mb-6"><DropForm initial={editing} onSaved={() => { setEditing(null); load(); }} onCancel={() => setEditing(null)} /></div>}
@@ -284,7 +284,7 @@ function Drops() {
           <div key={d.id} className="panel p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <div className="overline mb-1">{d.published ? "PUBLISHED" : d.scheduled_for ? "SCHEDULED" : "DRAFT"} {d.foundational && "· QUIETER TIER"} {d.quick_win && "· SHORT TEACHING"} {d.alacarte_price_cents && `· SINGLE TEACHING ${fmt.money(d.alacarte_price_cents)}`}</div>
+                <div className="overline mb-1">{d.published ? "PUBLISHED" : d.scheduled_for ? "SCHEDULED" : "DRAFT"} {d.foundational && "// FOUNDATIONAL"} {d.quick_win && "// QUICK WIN"} {d.alacarte_price_cents && `// A-LA-CARTE ${fmt.money(d.alacarte_price_cents)}`}</div>
                 <h3 className="font-display text-2xl text-cream">{d.title}</h3>
                 <div className="text-xs font-mono text-textDim mt-1">{d.published_at ? `Pub: ${fmt.datetime(d.published_at)}` : d.scheduled_for ? `Sched: ${fmt.datetime(d.scheduled_for)}` : ""}</div>
               </div>
@@ -330,7 +330,7 @@ function ArticleForm({ initial, onSaved, onCancel }) {
       <div><label className="overline">// EXCERPT (1-2 sentences shown on cards/SEO)</label><textarea rows={2} value={a.excerpt} onChange={(e) => setA({ ...a, excerpt: e.target.value })}/></div>
       <div><label className="overline">// COVER IMAGE URL</label><input value={a.cover_image_url} onChange={(e) => setA({ ...a, cover_image_url: e.target.value })} placeholder="https://..."/></div>
       <div><label className="overline">// BODY (markdown)</label><textarea data-testid="article-body" rows={14} value={a.body_md} onChange={(e) => setA({ ...a, body_md: e.target.value })} required/></div>
-      <div><label className="overline">// TAGS (comma-separated)</label><input value={tagInput} onChange={(e) => setTagInput(e.target.value)} placeholder="collector, steward, worldbuilder"/></div>
+      <div><label className="overline">// TAGS (comma-separated)</label><input value={tagInput} onChange={(e) => setTagInput(e.target.value)} placeholder="money, kairos, dominion"/></div>
       <div className="grid md:grid-cols-2 gap-4">
         <div><label className="overline">// SEO TITLE</label><input value={a.seo_title} onChange={(e) => setA({ ...a, seo_title: e.target.value })} placeholder="Defaults to title"/></div>
         <div><label className="overline">// OG IMAGE URL</label><input value={a.og_image_url} onChange={(e) => setA({ ...a, og_image_url: e.target.value })} placeholder="Defaults to cover"/></div>
@@ -338,14 +338,14 @@ function ArticleForm({ initial, onSaved, onCancel }) {
       <div><label className="overline">// SEO DESCRIPTION</label><textarea rows={2} value={a.seo_description} onChange={(e) => setA({ ...a, seo_description: e.target.value })}/></div>
       <div className="grid md:grid-cols-2 gap-4">
         <div><label className="overline">// SCHEDULED FOR</label><input type="datetime-local" value={a.scheduled_for ? a.scheduled_for.slice(0,16) : ""} onChange={(e) => setA({ ...a, scheduled_for: e.target.value ? new Date(e.target.value).toISOString() : "" })}/></div>
-        <div className="flex items-end gap-3"><label className="flex items-center gap-2 text-sm text-textMuted"><input data-testid="article-vault" type="checkbox" checked={a.vault} onChange={(e) => setA({ ...a, vault: e.target.checked })} style={{width:16,height:16}}/> Library, members only</label></div>
+        <div className="flex items-end gap-3"><label className="flex items-center gap-2 text-sm text-textMuted"><input data-testid="article-vault" type="checkbox" checked={a.vault} onChange={(e) => setA({ ...a, vault: e.target.checked })} style={{width:16,height:16}}/> Vault (members only)</label></div>
       </div>
       <div className="pt-4 border-t border-borderGold">
         <div className="overline mb-3">// SALES BLOCK (shown at bottom of FREE articles only)</div>
         <div><label className="overline">// CUSTOM SALES COPY</label><textarea rows={4} value={a.sales_copy_md} onChange={(e) => setA({ ...a, sales_copy_md: e.target.value })} placeholder="Custom pitch shown to readers of this article. Speak directly from this article's topic to the offer."/></div>
         <div className="grid md:grid-cols-2 gap-4 mt-3">
           <div><label className="overline">// OPTIN HEADLINE</label><input value={a.optin_headline} onChange={(e) => setA({ ...a, optin_headline: e.target.value })} placeholder="STAY ON THE LIST"/></div>
-          <div><label className="overline">TUESDAY LETTER LINE</label><input value={a.optin_cta} onChange={(e) => setA({ ...a, optin_cta: e.target.value })} placeholder="One plain teaching each Tuesday."/></div>
+          <div><label className="overline">// OPTIN CTA</label><input value={a.optin_cta} onChange={(e) => setA({ ...a, optin_cta: e.target.value })} placeholder="Get the Tuesday transmission"/></div>
         </div>
       </div>
       <div className="flex gap-3 pt-3">
@@ -367,7 +367,7 @@ function Articles() {
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <div className="overline">{articles.length} PIECES &middot; {articles.filter(a => a.vault).length} IN THE LIBRARY</div>
+        <div className="overline">// {articles.length} articles &middot; {articles.filter(a => a.vault).length} vault</div>
         {!creating && !editing && <button data-testid="new-article" onClick={() => setCreating(true)} className="btn-gold"><Plus className="w-4 h-4"/> New article</button>}
       </div>
       {creating && <div className="mb-6"><ArticleForm onSaved={() => { setCreating(false); load(); }} onCancel={() => setCreating(false)} /></div>}
@@ -377,7 +377,7 @@ function Articles() {
           <div key={a.id} className="panel p-5" data-testid={`admin-article-${a.id}`}>
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="flex-1 min-w-0">
-                <div className="overline mb-1">{a.published ? "PUBLISHED" : a.scheduled_for ? "SCHEDULED" : "DRAFT"} {a.vault && "· THE LIBRARY"} {a.tags?.length ? `// ${a.tags.join(" / ")}` : ""}</div>
+                <div className="overline mb-1">{a.published ? "PUBLISHED" : a.scheduled_for ? "SCHEDULED" : "DRAFT"} {a.vault && "// VAULT"} {a.tags?.length ? `// ${a.tags.join(" / ")}` : ""}</div>
                 <h3 className="font-display text-2xl text-cream truncate">{a.title}</h3>
                 <div className="text-xs font-mono text-textDim mt-1 flex flex-wrap gap-3">
                   <span>/{a.slug}</span>
@@ -454,8 +454,8 @@ function Members() {
               <label className="overline">// TIER</label>
               <select value={editing.tier || "none"} onChange={(e) => setEditing({ ...editing, tier: e.target.value })}>
                 <option value="none">None</option>
-                <option value="full">Full seat</option>
-                <option value="foundational">Quieter tier</option>
+                <option value="full">Full (Sovereign)</option>
+                <option value="foundational">Foundational</option>
                 <option value="canceled">Canceled</option>
               </select>
             </div>
@@ -718,7 +718,7 @@ function EmailTemplates() {
             <div className="overline mt-8 mb-2">// SUBJECT PREVIEW</div>
             <div className="panel p-3 text-cream">{selected.preview_subject}</div>
             <div className="overline mt-6 mb-2">// HTML PREVIEW</div>
-            <iframe srcDoc={selected.preview_html} title="preview" className="w-full h-[600px] bg-[#FBF8F1]"/>
+            <iframe srcDoc={selected.preview_html} title="preview" className="w-full h-[600px] bg-cream"/>
           </>
         ) : <p className="text-textMuted">Pick a template.</p>}
       </div>
@@ -753,9 +753,9 @@ function LaunchPanel() {
     if (!window.confirm("Launch NOWCOMMAND now? Starts the 21-day $44 founder window.")) return;
     try { const r = await api.post("/admin/launch"); toast.success("Launched"); setState({ launched: true, launch_date: r.data.launch_date, promo_days: r.data.promo_days }); } catch (e) { console.error("Launch failed", e); toast.error("Launch failed"); }
   };
-  const triggerWB = async () => { await api.post("/admin/trigger-winback"); toast.success("Quiet return notes checked"); };
-  const triggerDrops = async () => { await api.post("/admin/trigger-drops"); toast.success("Scheduled teachings and essays checked"); };
-  const regen = async () => { await api.post("/admin/regenerate-pdf"); toast.success("The Way In has been made again"); };
+  const triggerWB = async () => { await api.post("/admin/trigger-winback"); toast.success("Win-back swept"); };
+  const triggerDrops = async () => { await api.post("/admin/trigger-drops"); toast.success("Drops swept"); };
+  const regen = async () => { await api.post("/admin/regenerate-pdf"); toast.success("Activation Codes PDF regenerated"); };
   const regenBook = async () => { await api.post("/admin/regenerate-welcome-book"); toast.success("Welcome book PDF regenerated"); };
   if (!state) return null;
   return (
@@ -769,10 +769,10 @@ function LaunchPanel() {
         )}
       </div>
       <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="panel p-5"><h3 className="font-display text-xl text-cream mb-2">Place scheduled teachings and essays</h3><button onClick={triggerDrops} className="btn-ghost mt-3 text-xs">Run now</button></div>
-        <div className="panel p-5"><h3 className="font-display text-xl text-cream mb-2">Quiet return notes</h3><button onClick={triggerWB} className="btn-ghost mt-3 text-xs">Run now</button></div>
-        <div className="panel p-5"><h3 className="font-display text-xl text-cream mb-2">Make The Way In again</h3><button onClick={regen} className="btn-ghost mt-3 text-xs">Regenerate</button></div>
-        <div className="panel p-5"><h3 className="font-display text-xl text-cream mb-2">Make The House That Holds again</h3><p className="text-textMuted text-xs">The second book, ready from the first day.</p><button onClick={regenBook} className="btn-ghost mt-3 text-xs">Regenerate</button></div>
+        <div className="panel p-5"><h3 className="font-display text-xl text-cream mb-2">Sweep scheduled drops & articles</h3><button onClick={triggerDrops} className="btn-ghost mt-3 text-xs">Run now</button></div>
+        <div className="panel p-5"><h3 className="font-display text-xl text-cream mb-2">Trigger win-back</h3><button onClick={triggerWB} className="btn-ghost mt-3 text-xs">Run now</button></div>
+        <div className="panel p-5"><h3 className="font-display text-xl text-cream mb-2">Regenerate Activation Codes PDF</h3><button onClick={regen} className="btn-ghost mt-3 text-xs">Regenerate</button></div>
+        <div className="panel p-5"><h3 className="font-display text-xl text-cream mb-2">Regenerate Welcome Book PDF</h3><p className="text-textMuted text-xs">"Dominion Over Mammon & The Spirit of Delay"</p><button onClick={regenBook} className="btn-ghost mt-3 text-xs">Regenerate</button></div>
       </div>
       <DominionManager />
     </div>
@@ -788,7 +788,7 @@ function DominionManager() {
   if (!d) return null;
   const save = async (patch) => {
     const next = { ...d, ...patch }; setD(next);
-    await api.post("/admin/dominion", patch); toast.success("Your books are updated");
+    await api.post("/admin/dominion", patch); toast.success("Dominion library updated");
   };
   const uploadFile = async (e, field, purpose) => {
     const f = e.target.files?.[0]; if (!f) return;
@@ -849,7 +849,7 @@ function TestimonialsAdmin() {
   const moderate = async (id, status) => { await api.patch(`/admin/testimonials/${id}`, { status }); toast.success(status); load(); };
   return (
     <div>
-      <div className="overline mb-3">{items.length} WITNESSES · {items.filter(t => t.status === "pending").length} WAITING FOR ROBIN</div>
+      <div className="overline mb-3">// {items.length} testimonials · {items.filter(t => t.status === "pending").length} pending</div>
       <div className="space-y-3">
         {items.map((t) => (
           <div key={t.id} data-testid={`adm-test-${t.id}`} className="panel p-5">
@@ -865,7 +865,7 @@ function TestimonialsAdmin() {
             </div>
           </div>
         ))}
-        {items.length === 0 && <p className="text-textMuted">No witness has been offered yet. Nothing will be invented to fill the page.</p>}
+        {items.length === 0 && <p className="text-textMuted">No testimonials yet.</p>}
       </div>
     </div>
   );
@@ -893,9 +893,9 @@ function AdCopyTab() {
   return (
     <div>
       <div className="overline mb-3">// AD COPY GENERATOR · FB / IG / X / EMAIL READY</div>
-      <p className="text-textMuted text-sm mb-6">Choose a teaching or essay. Five plain invitations will be offered. Use your own words where you can, promise no outcome, and invite once.</p>
+      <p className="text-textMuted text-sm mb-6">Pick any drop or article. We'll surface 5 high-converting copy variants you can paste straight into your group, socials, or DMs.</p>
       <div className="flex gap-3 mb-4">
-        <button onClick={() => setType("drop")} className={type === "drop" ? "btn-gold" : "btn-ghost"}>Teachings</button>
+        <button onClick={() => setType("drop")} className={type === "drop" ? "btn-gold" : "btn-ghost"}>Drops</button>
         <button onClick={() => setType("article")} className={type === "article" ? "btn-gold" : "btn-ghost"}>Articles</button>
         <label className="flex items-center gap-2 text-sm text-textMuted ml-auto"><input type="checkbox" checked={publicFlag} onChange={(e) => setPublicFlag(e.target.checked)} style={{width:16,height:16}}/>Public funnel angle</label>
       </div>
@@ -969,9 +969,9 @@ function StewardOfStewards() {
         <div className="overline mb-3">// WEEKLY PLAYBOOK</div>
         <ol className="space-y-2 text-cream/90">
           <li>1. DM your top 3 stewards. Thank them by name.</li>
-          <li>2. Thank them plainly. Do not turn their keeping into proof.</li>
-          <li>3. Name the next Saturday teaching only if it is truly placed.</li>
-          <li>4. Publish a witness only with plain consent, in their own words.</li>
+          <li>2. Send them ONE ad-copy variant they can post today (from the Ad Copy tab).</li>
+          <li>3. Tell them the next drop / article coming so they can pre-warm their list.</li>
+          <li>4. Feature one steward's testimony as social proof this week.</li>
           <li>5. If a steward is near a milestone ($100, $500, $1k), call them.</li>
         </ol>
       </div>
@@ -994,9 +994,6 @@ function BrandTab() {
     if (b.bg_hex) root.style.setProperty("--brand-void", b.bg_hex);
     if (b.surface_hex) root.style.setProperty("--brand-surface", b.surface_hex);
     if (b.border_hex) root.style.setProperty("--brand-border", b.border_hex);
-    if (b.display_font) root.style.setProperty("--brand-display-font", `'${b.display_font}'`);
-    if (b.body_font) root.style.setProperty("--brand-body-font", `'${b.body_font}'`);
-    if (b.mono_font) root.style.setProperty("--brand-mono-font", `'${b.mono_font}'`);
     toast.success("Brand saved · applied live");
   };
   // Auto-derive harmonious ombre when primary changes
@@ -1012,12 +1009,12 @@ function BrandTab() {
     <div>
       <label className="overline">{label}</label>
       <div className="flex items-center gap-3 mt-2">
-        <input type="color" value={b[k] || "#000000"} onChange={(e) => (onChange ? onChange(e.target.value) : setB({ ...b, [k]: e.target.value }))} style={{width:56,height:40,padding:0,border:"1px solid #D8C9A3"}}/>
+        <input type="color" value={b[k] || "#000000"} onChange={(e) => (onChange ? onChange(e.target.value) : setB({ ...b, [k]: e.target.value }))} style={{width:56,height:40,padding:0,border:"1px solid #332D21"}}/>
         <input value={b[k] || ""} onChange={(e) => (onChange ? onChange(e.target.value) : setB({ ...b, [k]: e.target.value }))} className="font-mono" style={{maxWidth:140}}/>
       </div>
     </div>
   );
-  const fontOptions = ["Grenze Gotisch","UnifrakturMaguntia","IM Fell French Canon","IBM Plex Mono","Cinzel","Cormorant Garamond"];
+  const fontOptions = ["Blackletter ExtraBold","New Rocker","Cormorant Garamond"];
   const fontField = (k, label) => (
     <div>
       <label className="overline">{label}</label>
@@ -1042,9 +1039,9 @@ function BrandTab() {
       <div className="panel p-5">
         <div className="overline mb-3">// LIVE PREVIEW</div>
         <div style={{background:b.bg_hex,color:b.ink_hex,padding:24,borderRadius:0,border:`1px solid ${b.border_hex}`}}>
-          <div style={{color:b.primary_hex,fontFamily:"IBM Plex Mono",letterSpacing:"0.3em",fontSize:11,marginBottom:8}}>// {b.site_name?.toUpperCase()}</div>
-          <div style={{fontFamily:b.display_font || "Grenze Gotisch",fontSize:32,lineHeight:1.1}}>What you carry must be received.</div>
-          <button style={{background:b.primary_hex,color:b.ink_hex,padding:"12px 24px",marginTop:16,letterSpacing:"0.12em",textTransform:"uppercase",fontSize:12,fontFamily:b.body_font || "IM Fell French Canon",border:0}}>Sample button</button>
+          <div style={{color:b.primary_hex,fontFamily:"Blackletter ExtraBold",letterSpacing:"0.3em",fontSize:11,marginBottom:8}}>// {b.site_name?.toUpperCase()}</div>
+          <div style={{fontFamily:b.display_font || "Blackletter ExtraBold",fontSize:32,lineHeight:1.1}}>The increase obeys the steward.</div>
+          <button style={{background:b.primary_hex,color:b.bg_hex,padding:"12px 24px",marginTop:16,letterSpacing:"0.12em",textTransform:"uppercase",fontSize:12,fontFamily:b.body_font || "New Rocker",border:0}}>Sample button</button>
         </div>
       </div>
       <div className="grid sm:grid-cols-3 gap-5">
@@ -1063,7 +1060,7 @@ function PricingTab() {
   const [p, setP] = useState(null);
   useEffect(() => { api.get("/admin/pricing").then((r) => setP(r.data)); }, []);
   if (!p) return null;
-  const save = async () => { await api.post("/admin/pricing", p); toast.success("Price and terms saved"); };
+  const save = async () => { await api.post("/admin/pricing", p); toast.success("Pricing saved (applies on next /pricing visit)"); };
   const dollarInput = (k, label) => (
     <div>
       <label className="overline">{label}</label>
@@ -1080,11 +1077,11 @@ function PricingTab() {
       {dollarInput("full_monthly_cents", "// FOUNDER MONTHLY PRICE")}
       {dollarInput("full_after_promo_monthly_cents", "// POST-PROMO MONTHLY PRICE")}
       {dollarInput("full_annual_cents", "// ANNUAL PRICE")}
-      {dollarInput("foundational_monthly_cents", "QUIETER TIER PRICE")}
+      {dollarInput("foundational_monthly_cents", "// FOUNDATIONAL (DOWNGRADE) PRICE")}
       <div><label className="overline">// PROMO WINDOW (days)</label><input type="number" value={p.promo_days} onChange={(e) => setP({ ...p, promo_days: Number(e.target.value) })}/></div>
       <div><label className="overline">// MEMBERSHIP CAP</label><input type="number" value={p.cap} onChange={(e) => setP({ ...p, cap: Number(e.target.value) })}/></div>
-      <label className="flex items-center gap-2 text-sm text-textMuted"><input type="checkbox" checked={!!p.show_foundational_publicly} onChange={(e) => setP({ ...p, show_foundational_publicly: e.target.checked })} style={{width:16,height:16}}/>Show the $11 quieter tier on the public pricing page</label>
-      <button data-testid="pricing-save" onClick={save} className="btn-gold">Save price and terms</button>
+      <label className="flex items-center gap-2 text-sm text-textMuted"><input type="checkbox" checked={!!p.show_foundational_publicly} onChange={(e) => setP({ ...p, show_foundational_publicly: e.target.checked })} style={{width:16,height:16}}/>Show $11 Foundational publicly on /pricing</label>
+      <button data-testid="pricing-save" onClick={save} className="btn-gold">Save pricing</button>
     </div>
   );
 }
@@ -1109,13 +1106,13 @@ function NotifPrefsTab() {
       {tog("admin_on_signup", "A new person signs up", "Catches them at the warmest moment. Send a personal welcome.")}
       {tog("admin_on_purchase", "Someone joins (paid)", "Money just hit. Celebrate it and send them a personal note.")}
       {tog("admin_on_cancel", "Someone cancels", "Reach out personally — sometimes it's just a season.")}
-      {tog("admin_on_testimonial", "A witness is offered", "Read it before anything is published.")}
+      {tog("admin_on_testimonial", "A testimonial is submitted", "Approve and feature within 24 hours.")}
       {tog("admin_on_payment_failed", "A payment fails", "You may want to DM them while Stripe auto-retries.")}
       {tog("admin_on_payment_succeeded", "A renewal succeeds", "See when a customer successfully renews their membership.")}
       {tog("admin_on_subscription_paused", "A subscription is paused", "Monitor members who pause so you can follow up.")}
       {tog("admin_on_subscription_resumed", "A subscription is resumed", "Know when a member returns to active status.")}
       {tog("admin_on_lead", "A blog lead opts in", "Useful when running ads. Off by default.")}
-      {tog("admin_on_post", "A word is placed in the room", "Useful while the room is small.")}
+      {tog("admin_on_post", "A community post is made", "Useful at launch, off as it grows.")}
       <div className="mt-6 p-4 rounded border border-gold/20 bg-gold/5 text-sm text-cream">
         Automatic re-engagement is active for inactive members. The platform sends up to three members-only re-entry emails at 14, 21, and 28 days of inactivity.
       </div>

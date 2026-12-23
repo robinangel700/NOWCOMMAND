@@ -1,4 +1,4 @@
-"""Background scheduler: Saturday teachings, essays, quiet return notes, and the weekly room thread."""
+"""Background scheduler -- publishes scheduled drops & articles, win-back, weekly win thread."""
 import asyncio
 import logging
 from datetime import datetime, timezone, timedelta
@@ -42,11 +42,11 @@ async def _publish_due_drops():
             import email_templates as et
             subj, html = et.render("drop_published", {
                 "title": d["title"],
-                "preview": d.get("insight_preview") or "A new Saturday teaching has been placed in the room.",
+                "preview": d.get("insight_preview") or "A new transmission just landed.",
                 "frontend": os.environ.get("FRONTEND_BASE_URL", ""),
             })
         except Exception:
-            subj, html = f"Saturday teaching: {d['title']}", wrap_html(d["title"], "A new Saturday teaching has been placed in the room.")
+            subj, html = f"NEW DROP: {d['title']}", wrap_html(d["title"], "A new transmission landed.")
         async for u in db.users.find({"tier": {"$in": ["full", "foundational"]}}):
             if d.get("foundational") is False and u.get("tier") == "foundational":
                 continue
@@ -103,7 +103,7 @@ async def _winback_inactive():
             })
             continue
 
-        topic = "what you keep"
+        topic = "your dominion work"
         recent_note = await db.notes.find_one({"user_id": u["id"]}, sort=[("updated_at", -1)])
         if recent_note:
             d = await db.drops.find_one({"id": recent_note.get("drop_id")})
@@ -137,7 +137,7 @@ async def _winback_inactive():
             import email_templates as et
             subj, html = et.render(template_key, {"topic": topic, "frontend": os.environ.get("FRONTEND_BASE_URL", "")})
         except Exception:
-            fallback_title = "The room is still here" if template_key == "winback" else "Your road is where you left it"
+            fallback_title = "I noticed you stepped away" if template_key == "winback" else "Your seat is still waiting"
             subj, html = fallback_title, wrap_html(fallback_title, f"<p>You were on {topic}.</p>")
 
         await send_email(u["email"], subj, html, kind=kind)
@@ -159,9 +159,9 @@ async def _ensure_weekly_win_thread():
     import uuid
     post_id = str(uuid.uuid4())
     body = (
-        f"What Held This Week — {now.strftime('%B %d, %Y')}\n\n"
-        "What held this week, in the house, the collection, or the work? "
-        "Name it plainly. One true sentence is enough, and the record will teach the room."
+        f"Weekly Biggest Win Thread — {now.strftime('%B %d, %Y')}\n\n"
+        "What is the biggest win the codes produced for you this week? "
+        "Even a small shift counts — momentum compounds. Drop it below."
     )
     await db.posts.insert_one({
         "id": post_id,
@@ -202,7 +202,7 @@ async def _send_summary(s: dict):
             "frontend": os.environ.get("FRONTEND_BASE_URL", ""),
         })
     except Exception:
-        subj, html = "NOWCOMMAND. The monthly Keeping Letter", wrap_html("The Keeping Letter", "<p>Your Keeping Letter is in your dashboard.</p>")
+        subj, html = "Monthly summary", wrap_html("Summary", "<p>See dashboard.</p>")
     async for u in db.users.find({"tier": {"$in": ["full", "foundational"]}}):
         await send_email(u["email"], subj, html, kind="monthly_summary")
 
@@ -259,84 +259,32 @@ async def _vault_teaser_sweep():
 
 
 async def _daily_digest():
-    """Send the daily Keeper digest once a day.
-
-    The loop ticks every minute, so the sent date is claimed in settings
-    before any mail goes out. Members who turned the digest off in their
-    notification preferences are skipped, and a quiet day with nothing
-    placed in the room sends nothing.
-    """
-    import html as _html
-
+    """Once-daily member digest at 14:00 UTC. Claims the date first so the
+    every-minute loop cannot send it repeatedly. Quiet days send nothing."""
     db = get_db()
-    now = datetime.now(timezone.utc)
-    today = now.date().isoformat()
-    marker = await db.settings.find_one({"key": "daily_digest"}, {"_id": 0})
-    if marker and (marker.get("value") or {}).get("last_sent_date") == today:
+    today = datetime.now(timezone.utc).date().isoformat()
+    claimed = await db.settings.find_one_and_update(
+        {"key": "daily_digest_sent", "value.date": {"$ne": today}},
+        {"$set": {"value": {"date": today}, "updated_at": now_iso()}},
+        upsert=False)
+    if not claimed:
+        existing = await db.settings.find_one({"key": "daily_digest_sent"})
+        if existing:
+            return
+        await db.settings.insert_one({"key": "daily_digest_sent", "value": {"date": today}, "updated_at": now_iso()})
+    drop = await db.drops.find_one({"published": True}, sort=[("created_at", -1)])
+    article = await db.articles.find_one({"published": True, "vault": {"$ne": True}}, sort=[("created_at", -1)])
+    if not drop and not article:
         return
-    await db.settings.update_one(
-        {"key": "daily_digest"},
-        {"$set": {"value": {"last_sent_date": today}, "updated_at": now_iso()}},
-        upsert=True,
-    )
-
-    since = (now - timedelta(days=1)).isoformat()
-    teaching = await db.drops.find_one(
-        {"published": True}, sort=[("published_at", -1)]
-    )
-    essay = await db.articles.find_one(
-        {"published": True}, sort=[("published_at", -1)]
-    )
-    room_posts = await db.posts.count_documents(
-        {"deleted": {"$ne": True}, "created_at": {"$gte": since}}
-    )
-    if not teaching and not essay and not room_posts:
-        return
-
-    frontend = os.environ.get("FRONTEND_BASE_URL", "")
-    lines = []
-    if teaching:
-        lines.append(
-            "<p>The teaching placed most recently is "
-            f"<strong>{_html.escape(teaching.get('title', 'the Saturday teaching'))}</strong>. "
-            "Read it slowly. Take the one exact move. Let the honest test tell the truth.</p>"
-        )
-    if essay:
-        lines.append(
-            "<p>The newest essay is "
-            f"<strong>{_html.escape(essay.get('title', 'in the library'))}</strong>.</p>"
-        )
-    if room_posts:
-        word = "word" if room_posts == 1 else "words"
-        lines.append(
-            f"<p>The room holds {room_posts} new {word} from the last day. "
-            "What held, stated plainly, teaches everyone who keeps a house.</p>"
-        )
-    lines.append(
-        "<p>What you carry must be received. The standard holds when you "
-        "are not in the room, and the way in is designed one exact move "
-        "at a time.</p>"
-    )
-    body = "".join(lines)
-
-    sent = 0
+    lines = ["Cast out Mammon. Rule over the Increase. Operate in Kairos."]
+    if drop: lines.append(f"Newest drop: {drop['title']}")
+    if article: lines.append(f"Newest essay: {article['title']}")
+    html = "".join(f"<p>{l}</p>" for l in lines)
     async for u in db.users.find({"tier": {"$in": ["full", "foundational"]}}):
-        if u.get("paused"):
-            continue
         prefs = u.get("notif_prefs") or {}
-        if prefs.get("member_daily_digest", True) is False:
+        if prefs.get("member_daily_digest") is False:
             continue
-        if not u.get("email"):
-            continue
-        html = wrap_html(
-            "Today in the room",
-            body,
-            cta_url=f"{frontend}/dashboard" if frontend else "",
-            cta_label="Open your road",
-        )
-        await send_email(u["email"], "NOWCOMMAND. Today in the room", html, kind="daily_digest")
-        sent += 1
-    log.info("Daily digest sent to %s members", sent)
+        await send_email(u["email"], "NOWCOMMAND — today in Kairos", html, kind="daily_digest")
 
 
 async def _loop():

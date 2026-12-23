@@ -18,13 +18,15 @@ import { toast } from "sonner";
 */
 
 const LOST_LIST = [
-  "The Saturday teachings and the library",
-  "Your private margin, notes, and teachings you kept",
-  "Your place in the private room and What Held This Week",
-  "Your honest tests, road order, and marks of keeping",
-  "The monthly Keeping Letter",
-  "Access to your two books through the room",
-  "Your present price, if you return after it has changed",
+  "Every Saturday drop you've collected and the ones still scheduled",
+  "Your saved notes per drop",
+  "Your bookmarks and private progress metrics",
+  "Your seat in the Sovereign Community Vault",
+  "The One Page Manifesto and the Weekly Biggest Win thread",
+  "Quizzes, learning paths, and the archive of what you've completed",
+  "Future quick-win assets and monthly executive summaries",
+  "Your Activation Codes downloads will be revoked",
+  "The founder $44/mo lock if you ever return — you'll re-enter at the new tier",
 ];
 
 const CANCEL_REASONS = [
@@ -57,30 +59,30 @@ export default function Stewardship() {
 
   const pause = async () => {
     setBusy(true);
-    try { await api.post("/billing/cancel", { action: "pause" }); await refresh(); toast.success("Paused. Your seat is held in quiet."); setStage("idle"); setStep(0); }
+    try { await api.post("/billing/cancel", { action: "pause" }); await refresh(); toast.success("Paused. Resume anytime."); setStage("idle"); setStep(0); }
     catch (e) { console.error("Pause request failed", e); toast.error("Couldn't pause"); } finally { setBusy(false); }
   };
   const resume = async () => {
     setBusy(true);
-    try { await api.post("/billing/resume"); await refresh(); toast.success("Your seat is open again."); }
+    try { await api.post("/billing/resume"); await refresh(); toast.success("Resumed."); }
     catch (e) { console.error("Resume request failed", e); toast.error("Couldn't resume"); } finally { setBusy(false); }
   };
   const downgrade = async () => {
     setBusy(true);
-    try { await api.post("/billing/cancel", { action: "downgrade" }); await refresh(); toast.success("You are on the quieter tier at $11 a month."); setStage("idle"); setStep(0); }
+    try { await api.post("/billing/cancel", { action: "downgrade" }); await refresh(); toast.success("Switched to Foundational ($11/mo)"); setStage("idle"); setStep(0); }
     catch (e) { console.error("Downgrade request failed", e); toast.error("Couldn't downgrade"); } finally { setBusy(false); }
   };
   const finalCancel = async () => {
     setBusy(true);
     const finalReason = reason === "Other" ? reasonOther : reason;
-    try { await api.post("/billing/cancel", { action: "cancel", reason: finalReason }); await refresh(); toast.success("Your seat is closed. Thank you for keeping with us."); nav("/"); }
+    try { await api.post("/billing/cancel", { action: "cancel", reason: finalReason }); await refresh(); toast.success("Membership released."); nav("/"); }
     catch (e) { console.error("Cancellation request failed", e); toast.error("Couldn't cancel"); } finally { setBusy(false); }
   };
   const openPortal = async () => {
     try {
       const { data } = await api.post("/billing/portal", { return_url: window.location.origin + "/stewardship" });
       if (data.url) window.location.href = data.url;
-    } catch (e) { console.error("Open portal request failed", e); toast.error("The Stripe page is not available right now. Write to Robin if a card must be changed today."); }
+    } catch (e) { console.error("Open portal request failed", e); toast.error("Portal unavailable (dev mode)"); }
   };
 
   const startFunnel = () => { setStage("funnel"); setStep(0); };
@@ -89,15 +91,15 @@ export default function Stewardship() {
   return (
     <div className="min-h-screen px-6 lg:px-10 py-12">
       <div className="max-w-6xl mx-auto">
-        <div className="overline mb-3">YOUR SEAT</div>
-        <h1 className="font-display text-5xl md:text-6xl text-cream leading-tight">Keep your seat in good order.</h1>
-        <p className="text-textMuted mt-3 max-w-2xl leading-relaxed">Your price, your card, pause or leaving, and bringing a Keeper are all stated here in plain words.</p>
+        <div className="overline mb-3">// STEWARDSHIP</div>
+        <h1 className="font-display text-5xl md:text-6xl text-cream leading-tight">Steward your seat & sow your portion.</h1>
+        <p className="text-textMuted mt-3 max-w-2xl">Billing, partnership, and the multiplication of what's flowing through you. All in one place.</p>
 
         <div className="flex flex-wrap gap-px bg-borderGold mt-10 mb-10">
           {[
-            { id: "billing", label: "Your Seat", icon: CreditCard },
-            { id: "affiliate", label: "Bring a Keeper", icon: Crown },
-            { id: "support", label: "Invite Plainly", icon: Sparkles },
+            { id: "billing", label: "Billing", icon: CreditCard },
+            { id: "affiliate", label: "Multiply (Affiliate)", icon: Crown },
+            { id: "support", label: "Sales Wizard", icon: Sparkles },
           ].map((t) => (
             <button key={t.id} data-testid={`steward-tab-${t.id}`} onClick={() => setTab(t.id)}
               className={`bg-void px-5 py-3 flex items-center gap-2 text-xs font-mono uppercase tracking-[0.2em] ${tab === t.id ? "text-gold" : "text-textMuted hover:text-cream"}`}>
@@ -110,27 +112,27 @@ export default function Stewardship() {
           <div className="space-y-6">
             <div className="panel p-6 flex flex-wrap items-center justify-between gap-4">
               <div>
-                <div className="overline mb-1">YOUR SEAT</div>
-                <h3 className="font-display text-3xl text-cream">{tier === "full" ? "Full seat" : tier === "foundational" ? "Quieter tier" : "No open seat"}{user?.paused && <span className="overline ml-3">PAUSED</span>}</h3>
+                <div className="overline mb-1">// CURRENT PLAN</div>
+                <h3 className="font-display text-3xl text-cream">{tier.toUpperCase()}{user?.paused && <span className="overline ml-3">PAUSED</span>}</h3>
               </div>
               {user?.paused ? (
-                <button data-testid="resume-btn" onClick={resume} disabled={busy} className="btn-gold">Open my seat again</button>
+                <button data-testid="resume-btn" onClick={resume} disabled={busy} className="btn-gold">Resume membership</button>
               ) : (
-                <button data-testid="portal-btn" onClick={openPortal} className="btn-ghost">Card and invoices in Stripe</button>
+                <button data-testid="portal-btn" onClick={openPortal} className="btn-ghost">Open Stripe Portal</button>
               )}
             </div>
 
             <div className="panel p-6">
               <CreditCard className="w-5 h-5 text-gold mb-3"/>
-              <h3 className="font-display text-2xl text-cream">Card and invoices</h3>
-              <p className="text-textMuted text-sm mt-2">Change a card or read an invoice in Stripe. If a payment fails, Stripe tries again and you are written to plainly.</p>
+              <h3 className="font-display text-2xl text-cream">Manage card & invoices</h3>
+              <p className="text-textMuted text-sm mt-2">One-click update for cards expiring or changed. Stripe handles smart-retry automatically.</p>
             </div>
 
             <div className="panel p-6">
-              <div className="overline mb-2">PAUSE, STEP DOWN, OR LEAVE</div>
-              <h3 className="font-display text-2xl text-cream">A season may call for quiet.</h3>
-              <p className="text-textMuted text-sm mt-2 max-w-xl leading-relaxed">Pause, step down to the quieter tier, or leave cleanly. Each choice is stated plainly before anything changes.</p>
-              <button data-testid="begin-cancel-funnel" onClick={startFunnel} className="btn-ghost mt-4 !border-borderGold !text-textMuted hover:!text-cream">See the choices</button>
+              <div className="overline mb-2">// WHEN THE TIME COMES</div>
+              <h3 className="font-display text-2xl text-cream">Need to step away?</h3>
+              <p className="text-textMuted text-sm mt-2 max-w-xl">We've laid out a few steward-friendly options. Take a beat. You don't have to make a final decision today.</p>
+              <button data-testid="begin-cancel-funnel" onClick={startFunnel} className="btn-ghost mt-4 !border-borderGold !text-textMuted hover:!text-cream">Review options</button>
             </div>
           </div>
         )}
@@ -178,8 +180,8 @@ function CancelFunnel({ step, setStep, reason, setReason, reasonOther, setReason
         {stage === "breathe" && (
           <div className="animate-fade-up">
             <Heart className="w-8 h-8 text-gold mb-4"/>
-            <h2 className="font-display text-5xl text-cream leading-tight">Sit with it in quiet.</h2>
-            <p className="text-textMuted mt-4 leading-relaxed">Nothing here will press you. Read each choice plainly, then decide in quiet. Pause and the quieter tier are here if the season has changed.</p>
+            <h2 className="font-display text-5xl text-cream leading-tight">Take a breath first.</h2>
+            <p className="text-textMuted mt-4 leading-relaxed">You don't have to decide anything in this moment. A steward doesn't make economic decisions from a flinch. Walk through these next steps with us. By the end, you'll know exactly the right move — and there are softer landings than you might expect.</p>
             <div className="flex gap-3 mt-8">
               <button data-testid="funnel-stay" onClick={onClose} className="btn-gold">I'll stay</button>
               <button data-testid="funnel-continue-breathe" onClick={next} className="btn-ghost">Continue<ChevronRight className="w-4 h-4"/></button>
@@ -190,8 +192,8 @@ function CancelFunnel({ step, setStep, reason, setReason, reasonOther, setReason
         {stage === "feedback" && (
           <div className="animate-fade-up">
             <MessageCircle className="w-8 h-8 text-gold mb-4"/>
-            <h2 className="font-display text-4xl text-cream">What has changed?</h2>
-            <p className="text-textMuted mt-3">Robin reads every answer. One plain sentence is enough.</p>
+            <h2 className="font-display text-4xl text-cream">What's bringing you here?</h2>
+            <p className="text-textMuted mt-3">Robin reads every answer. This shapes what gets built next.</p>
             <div className="mt-6 space-y-2">
               {CANCEL_REASONS.map((r) => (
                 <label key={r} className="block panel p-3 cursor-pointer hover:border-borderGoldHi">
@@ -213,15 +215,15 @@ function CancelFunnel({ step, setStep, reason, setReason, reasonOther, setReason
         {stage === "winback" && (
           <div className="animate-fade-up">
             <Sparkles className="w-8 h-8 text-gold mb-4"/>
-            <h2 className="font-display text-4xl text-cream">What is already in your keeping.</h2>
+            <h2 className="font-display text-4xl text-cream">Here's what you'd be leaving mid-stride.</h2>
             <div className="grid sm:grid-cols-3 gap-px bg-borderGold mt-6">
-              <div className="bg-void p-5"><div className="overline mb-2">Teachings opened</div><div className="font-display text-4xl text-gold">{progress?.total_drops ?? 0}</div></div>
-              <div className="bg-void p-5"><div className="overline mb-2">Notes in your margin</div><div className="font-display text-4xl text-gold">{progress?.notes_count ?? 0}</div></div>
-              <div className="bg-void p-5"><div className="overline mb-2">Days in the room</div><div className="font-display text-4xl text-gold">{progress?.days_a_member ?? 0}</div></div>
+              <div className="bg-void p-5"><div className="overline mb-2">Drops you've engaged</div><div className="font-display text-4xl text-gold">{progress?.total_drops ?? 0}</div></div>
+              <div className="bg-void p-5"><div className="overline mb-2">Notes saved</div><div className="font-display text-4xl text-gold">{progress?.notes_count ?? 0}</div></div>
+              <div className="bg-void p-5"><div className="overline mb-2">Days a member</div><div className="font-display text-4xl text-gold">{progress?.days_a_member ?? 0}</div></div>
             </div>
             {upcoming.length > 0 && (
               <>
-                <div className="overline mt-8 mb-3">PLACED NEXT IN THE ROOM</div>
+                <div className="overline mt-8 mb-3">// SCHEDULED, ALREADY YOURS IF YOU STAY</div>
                 <div className="space-y-2">
                   {upcoming.map((d) => (<div key={d.id} className="panel p-4"><div className="font-display text-xl text-cream">{d.title}</div><div className="text-xs font-mono text-textDim">{fmt.date(d.scheduled_for)}</div></div>))}
                 </div>
@@ -238,12 +240,12 @@ function CancelFunnel({ step, setStep, reason, setReason, reasonOther, setReason
         {stage === "pause" && (
           <div className="animate-fade-up">
             <PauseCircle className="w-8 h-8 text-gold mb-4"/>
-            <h2 className="font-display text-4xl text-cream">Pause, and let the room wait.</h2>
-            <p className="text-textMuted mt-3">Billing stops while you are paused. Your road, margin, books, and place in the room wait for you. Open your seat again when the season turns.</p>
+            <h2 className="font-display text-4xl text-cream">Pause instead. Keep everything intact.</h2>
+            <p className="text-textMuted mt-3">Press pause and your seat is held. Billing stops. Your notes, progress, downloads, and community access wait for you. Resume in one click whenever.</p>
             <div className="flex gap-3 mt-8 flex-wrap">
               <button onClick={back} className="btn-ghost">Back</button>
-              <button data-testid="funnel-pause" onClick={onPause} disabled={busy} className="btn-gold">Pause my seat</button>
-              <button data-testid="funnel-continue-pause" onClick={next} className="btn-ghost">See the other choices<ChevronRight className="w-4 h-4"/></button>
+              <button data-testid="funnel-pause" onClick={onPause} disabled={busy} className="btn-gold">Pause membership</button>
+              <button data-testid="funnel-continue-pause" onClick={next} className="btn-ghost">Show me other options<ChevronRight className="w-4 h-4"/></button>
             </div>
           </div>
         )}
@@ -251,11 +253,11 @@ function CancelFunnel({ step, setStep, reason, setReason, reasonOther, setReason
         {stage === "downgrade" && tier === "full" && (
           <div className="animate-fade-up">
             <ArrowDownCircle className="w-8 h-8 text-gold mb-4"/>
-            <h2 className="font-display text-4xl text-cream">A quieter tier at $11 a month.</h2>
-            <p className="text-textMuted mt-3">Keep your two books, the founding teachings, and your private margin. You step out of the private room and the new Saturday teachings until you return to the full seat.</p>
+            <h2 className="font-display text-4xl text-cream">A softer landing: $11 Foundational.</h2>
+            <p className="text-textMuted mt-3">Keep the codes, the activation PDF, your notes, and the foundational drops. You'll step out of the community and premium drops, but you stay in the realm. You can always come back to Sovereign.</p>
             <div className="flex gap-3 mt-8 flex-wrap">
               <button onClick={back} className="btn-ghost">Back</button>
-              <button data-testid="funnel-downgrade" onClick={onDowngrade} disabled={busy} className="btn-gold">Step down to $11 a month</button>
+              <button data-testid="funnel-downgrade" onClick={onDowngrade} disabled={busy} className="btn-gold">Switch to $11 Foundational</button>
               <button data-testid="funnel-continue-downgrade" onClick={next} className="btn-ghost">No, continue<ChevronRight className="w-4 h-4"/></button>
             </div>
           </div>
@@ -264,8 +266,8 @@ function CancelFunnel({ step, setStep, reason, setReason, reasonOther, setReason
         {stage === "loss" && (
           <div className="animate-fade-up">
             <AlertTriangle className="w-8 h-8 text-ruby mb-4"/>
-            <h2 className="font-display text-4xl text-cream">Before you leave, stated plainly.</h2>
-            <p className="text-textMuted mt-3">When your seat closes, access to the following ends:</p>
+            <h2 className="font-display text-4xl text-cream">Before you go — what you lose</h2>
+            <p className="text-textMuted mt-3">Cancellation is final. The following is permanently removed:</p>
             <ul className="mt-6 space-y-3">
               {LOST_LIST.map((s) => (
                 <li key={s} data-testid={`loss-${s}`} className="flex gap-3 text-cream/85"><X className="w-4 h-4 text-ruby mt-0.5 shrink-0"/><span>{s}</span></li>
@@ -273,8 +275,8 @@ function CancelFunnel({ step, setStep, reason, setReason, reasonOther, setReason
             </ul>
             <div className="flex gap-3 mt-8 flex-wrap">
               <button onClick={back} className="btn-ghost">Back</button>
-              <button data-testid="funnel-stay-loss" onClick={onClose} className="btn-gold">Keep my seat</button>
-              <button data-testid="funnel-continue-loss" onClick={next} className="btn-ghost !border-ruby !text-ruby">Continue<ChevronRight className="w-4 h-4"/></button>
+              <button data-testid="funnel-stay-loss" onClick={onClose} className="btn-gold">Actually, I'll stay</button>
+              <button data-testid="funnel-continue-loss" onClick={next} className="btn-ghost !border-ruby !text-ruby">Continue to cancel<ChevronRight className="w-4 h-4"/></button>
             </div>
           </div>
         )}
@@ -282,11 +284,11 @@ function CancelFunnel({ step, setStep, reason, setReason, reasonOther, setReason
         {stage === "final" && (
           <div className="animate-fade-up text-center">
             <Shield className="w-10 h-10 text-ruby mx-auto mb-4"/>
-            <h2 className="font-display text-4xl text-cream">Leave cleanly.</h2>
-            <p className="text-textMuted mt-3">Your seat will close and renewal will stop. Purchases already made are final, as stated before payment.</p>
+            <h2 className="font-display text-4xl text-cream">Final step</h2>
+            <p className="text-textMuted mt-3">Press cancel below to release your seat. All data will be removed.</p>
             <div className="flex flex-col items-center gap-3 mt-8">
               <button data-testid="funnel-stay-final" onClick={onClose} className="btn-gold w-full max-w-sm">Keep my seat</button>
-              <button data-testid="funnel-cancel-final" onClick={onCancel} disabled={busy} className="btn-ghost !border-ruby !text-ruby w-full max-w-sm">Close my seat</button>
+              <button data-testid="funnel-cancel-final" onClick={onCancel} disabled={busy} className="btn-ghost !border-ruby !text-ruby w-full max-w-sm">Cancel my membership</button>
               <button onClick={back} className="overline mt-4">Back</button>
             </div>
           </div>
@@ -346,16 +348,16 @@ function AffiliatePanel({ affiliate }) {
   return (
     <div className="space-y-8">
       <div className="panel p-8 border-gold/50">
-        <div className="overline mb-3">BRING A KEEPER</div>
-        <h2 className="font-display text-4xl md:text-5xl text-cream leading-tight">Invite one Keeper, plainly once.</h2>
-        <p className="text-textMuted mt-4 leading-relaxed max-w-3xl">If a Keeper you know carries an estate, a house with payroll, or a world made by taste, you may invite them once and let them decide in quiet. Half of each payment they make is credited to you under the published terms while they remain a member.</p>
+        <div className="overline mb-3">// MULTIPLICATION</div>
+        <h2 className="font-display text-4xl md:text-5xl text-cream leading-tight">This is stewardship — not selling.</h2>
+        <p className="text-textMuted mt-4 leading-relaxed max-w-3xl">When you bring someone into NOWCOMMAND, you're not earning a commission. You're being trusted with the multiplication of a portion. Half of what they sow returns to you, for life. Steward it accordingly: tithe a slice, reinvest a slice, build a slice.</p>
       </div>
 
       <div className="grid sm:grid-cols-3 gap-px bg-borderGold">
-        <div className="bg-void p-7"><div className="overline mb-2">YOUR INVITATION MARK</div><div className="font-display text-5xl text-gold">{affiliate.code}</div></div>
-        <div className="bg-void p-7"><div className="overline mb-2">CREDITED TO YOU</div><div className="font-display text-5xl text-cream">{fmt.money(affiliate.earnings_cents)}</div><div className="text-xs font-mono text-textDim mt-1">{affiliate.referrals.length} Keepers brought</div></div>
+        <div className="bg-void p-7"><div className="overline mb-2">// YOUR CODE</div><div className="font-display text-5xl text-gold">{affiliate.code}</div></div>
+        <div className="bg-void p-7"><div className="overline mb-2">// EARNED, LIFETIME</div><div className="font-display text-5xl text-cream">{fmt.money(affiliate.earnings_cents)}</div><div className="text-xs font-mono text-textDim mt-1">{affiliate.referrals.length} stewarded</div></div>
         <div className="bg-void p-7">
-          <div className="overline mb-2">YOUR INVITATION LINK</div>
+          <div className="overline mb-2">// SHARE LINK</div>
           <div className="text-cream text-sm break-all" data-testid="affiliate-link">{affiliate.link}</div>
           <button data-testid="copy-affiliate" onClick={() => copy(affiliate.link)} className="btn-ghost mt-3 text-xs"><Copy className="w-3 h-3"/>Copy</button>
         </div>
@@ -363,16 +365,16 @@ function AffiliatePanel({ affiliate }) {
 
       {/* Stripe Connect Payout Account */}
       <div className="panel p-6">
-        <div className="overline mb-2">PAYMENT ACCOUNT</div>
-        <h3 className="font-display text-2xl text-cream">Receive what is credited to you</h3>
+        <div className="overline mb-2">// PAYOUT ACCOUNT</div>
+        <h3 className="font-display text-2xl text-cream">Receive your earnings</h3>
         <p className="text-textMuted text-sm mt-2 max-w-xl">
           {connected
-            ? "Your Stripe account is connected. Payment goes to the bank account you gave Stripe."
-            : "Connect a Stripe Express account to receive payment. Stripe will ask for the plain verification it requires."}
+            ? "Your Stripe payout account is connected and ready. Funds are transferred directly to your bank."
+            : "Connect a Stripe Express account to receive payouts. You'll complete a short KYC verification with Stripe."}
         </p>
         {!connected && (
           <button data-testid="connect-stripe" onClick={setupConnect} disabled={connectBusy} className="btn-gold mt-4">
-            {connectBusy ? "Setting up..." : "Connect Stripe"}
+            {connectBusy ? "Setting up..." : "Connect Stripe payout account"}
           </button>
         )}
         {connected && !payoutsEnabled && (
@@ -408,7 +410,7 @@ function AffiliatePanel({ affiliate }) {
         </div>
       )}
 
-      <h3 className="font-display text-2xl text-cream">Keepers you brought</h3>
+      <h3 className="font-display text-2xl text-cream">Recent stewardships</h3>
       <div className="space-y-2">
         {affiliate.referrals.map((r) => (
           <div key={r.id} className="panel p-4 flex items-center justify-between">
@@ -416,31 +418,32 @@ function AffiliatePanel({ affiliate }) {
             <div className="font-display text-2xl text-gold">{fmt.money(r.payout_cents)}</div>
           </div>
         ))}
-        {affiliate.referrals.length === 0 && <p className="text-textMuted">No Keeper has entered through you yet. Invite plainly once, then let them sit in quiet.</p>}
+        {affiliate.referrals.length === 0 && <p className="text-textMuted">No stewardships yet. Use the Sales Wizard tab — Robin built it for you.</p>}
       </div>
     </div>
   );
 }
 
-/* ------------- Invite Plainly ------------- */
+/* ------------- Sales Wizard (multi-step, drives sales) ------------- */
 const PROVEN_HOOKS = [
-  "What you carry must be received by someone else.",
-  "The estate is safe. It has no way to receive people.",
-  "Your people learn the rules by breaking them.",
-  "People admire the work. They cannot find the way in.",
+  "Cast out Mammon. Rule over the Increase. Operate in Kairos.",
+  "Years of stagnation are about to compress into sudden acceleration.",
+  "Mammon obeys a steward. Stewards obey Kairos.",
+  "$44 to command your own economic atmosphere.",
 ];
 const PROVEN_DM_OPENERS = [
-  "I thought of you because of what you keep. NOWCOMMAND is a private room for Keepers, with a teaching every Saturday and three roads. I can send the link if you wish.",
-  "One plain thought: what you carry must be received by someone else, and the way in can be designed. That is the work inside NOWCOMMAND.",
-  "No pressure from me. If a private room for the Collector, the Steward, and the Worldbuilder sounds worthy, I will send the link once.",
+  "Hey — I saw you posting about [X]. Robin Angel just opened a private membership called NOWCOMMAND that goes directly at the spirit behind that. Want the link?",
+  "You've been showing up faithfully online. I just stepped into a membership that crystallized something I'd been circling for months. If you're open, here's the door.",
+  "Quick thought: if money were a steward, what would change? That's the whole frame inside NOWCOMMAND. Want me to send the link?",
 ];
 const PROVEN_OBJECTIONS = [
-  { o: "What is it, plainly?", a: "A private Christian membership by Robin Angel. A teaching every Saturday, a library, a private room, your private margin, and two books from the first day. The price and terms are stated before payment." },
-  { o: "I need to think.", a: "Of course. Sit with it in quiet. I will not press you." },
-  { o: "Is it faith-based?", a: "Yes. It is rooted in Scripture and the keeping of a house, a collection, or a body of work. It promises no income and no outcome." },
+  { o: "I can't afford it right now.", a: "Name the price plainly and let them decide in peace. If a full seat is too much this month, there is an $11 foundational tier. Do not promise them money; promise them the teaching." },
+  { o: "I'll think about it.", a: "Totally fair. Worth knowing: the founder $44 rate closes when the doors hit 300 seats. After that it's $77 or waitlist. So the only thing thinking longer costs you is the rate, not the value." },
+  { o: "Is this faith-based?", a: "Yes — and unapologetically. It's a steward's table. Mammon and Chronos are spiritual realities. We treat them as such." },
 ];
 const PROVEN_FOLLOWUPS = [
-  "I will leave this with you in quiet. The link is here if the room is right for what you keep.",
+  "No pressure at all — just closing the loop. Doors cap at 300 seats and founder pricing won't last, so I didn't want you to miss the window if it's a yes. Either way, glad you're in my world.",
+  "Hey, one more thought: the thing that finally moved me wasn't the content — it was realizing how long I'd been bowing to 'not enough.' If that sentence lands, the door's still open.",
 ];
 function SalesWizard({ affiliate }) {
   const [step, setStep] = useState(0);
@@ -452,30 +455,30 @@ function SalesWizard({ affiliate }) {
   const earned = affiliate?.earnings_cents || 0;
   const nextMilestone = milestones.find((m) => earned < m) || null;
   return (
-    <div className="space-y-6" data-testid="invite-plainly">
+    <div className="space-y-6" data-testid="sales-wizard">
       <div className="flex gap-1">
         {STEPS.map((st, i) => <div key={st} className={`flex-1 h-1 ${i <= step ? "bg-gold" : "bg-borderGold"}`}/>)}
       </div>
       {stage === "frame" && (
         <div className="panel p-8">
-          <div className="overline mb-3">INVITE PLAINLY ONCE</div>
-          <h3 className="font-display text-3xl text-cream">Name the Keeper. Invite once. Then be quiet.</h3>
-          <p className="text-textMuted mt-3 leading-relaxed">Choose a person who truly carries something consequential. State what the room is, state that half of their payment is credited to you, and let them decide without pressure.</p>
+          <div className="overline mb-3">// FRAME · STEWARDSHIP, NOT SALES</div>
+          <h3 className="font-display text-3xl text-cream">You are not selling. You are inviting.</h3>
+          <p className="text-textMuted mt-3 leading-relaxed">Every person you bring is one you'd recommend the membership to anyway. The 50% share is a thank-you for the introduction. Walk through this wizard once a week — fresh angles, fresh hooks, fresh wins.</p>
           <button onClick={() => setStep(1)} className="btn-gold mt-6">Continue<ChevronRight className="w-4 h-4"/></button>
         </div>
       )}
       {stage === "audience" && (
         <div className="panel p-8">
-          <div className="overline mb-3">WHO TRULY KEEPS SOMETHING?</div>
-          <p className="text-textMuted mb-4">Name one Collector, Steward, or Worldbuilder, and the real situation they carry.</p>
-          <input value={audience} onChange={(e) => setAudience(e.target.value)} placeholder="A founder whose order lives in her head"/>
+          <div className="overline mb-3">// STEP 2 · WHO ARE YOU PICTURING?</div>
+          <p className="text-textMuted mb-4">Type one specific person who needs this. Real name, real situation. We'll build outreach around them.</p>
+          <input value={audience} onChange={(e) => setAudience(e.target.value)} placeholder="e.g. My cousin Renee who keeps starting and stopping her business"/>
           <div className="flex gap-3 mt-6"><button onClick={() => setStep(0)} className="btn-ghost">Back</button><button onClick={() => setStep(2)} disabled={!audience.trim()} className="btn-gold disabled:opacity-40">Continue</button></div>
         </div>
       )}
       {stage === "hook" && (
         <div className="panel p-8">
-          <div className="overline mb-3">ONE TRUE SENTENCE</div>
-          <p className="text-textMuted mb-4">Use one true sentence, in your own words where you can. Do not promise an outcome.</p>
+          <div className="overline mb-3">// STEP 3 · PICK A HOOK</div>
+          <p className="text-textMuted mb-4">Post one of these to your socials today. Add a personal line at the top.</p>
             <div className="space-y-2">
             {PROVEN_HOOKS.map((h) => (
               <div key={h} className="panel p-4 flex items-start justify-between gap-3">
@@ -489,7 +492,7 @@ function SalesWizard({ affiliate }) {
       )}
       {stage === "dm" && (
         <div className="panel p-8">
-          <div className="overline mb-3">A PLAIN MESSAGE FOR {audience.toUpperCase() || "YOUR PERSON"}</div>
+          <div className="overline mb-3">// STEP 4 · DM SCRIPT FOR {audience.toUpperCase() || "YOUR PERSON"}</div>
             <div className="space-y-2">
             {PROVEN_DM_OPENERS.map((d) => (
               <div key={d} className="panel p-4">
@@ -503,7 +506,7 @@ function SalesWizard({ affiliate }) {
       )}
       {stage === "objections" && (
         <div className="panel p-8">
-          <div className="overline mb-3">IF THEY ASK, ANSWER PLAINLY</div>
+          <div className="overline mb-3">// STEP 5 · WHEN THEY HESITATE</div>
             <div className="space-y-3">
             {PROVEN_OBJECTIONS.map((o) => (
               <div key={o.o} className="panel p-4">
@@ -518,8 +521,8 @@ function SalesWizard({ affiliate }) {
       )}
       {stage === "followup" && (
         <div className="panel p-8">
-          <div className="overline mb-3">THEN LET THEM SIT IN QUIET</div>
-          <p className="text-textMuted mb-4">After one plain invitation, silence is not a problem to solve. Leave the link and let the Keeper decide.</p>
+          <div className="overline mb-3">// STEP 6 · THE GENTLE SECOND TOUCH</div>
+          <p className="text-textMuted mb-4">Most yeses come on the follow-up, not the first ask. Wait ~48 hours, then send <strong className="text-cream">one</strong> of these. Once. Never chase.</p>
             <div className="space-y-2">
             {PROVEN_FOLLOWUPS.map((f) => (
               <div key={f} className="panel p-4">
@@ -534,18 +537,18 @@ function SalesWizard({ affiliate }) {
       {stage === "drop" && (
         <div className="panel p-8">
           <Check className="w-10 h-10 text-gold mb-4 animate-glow"/>
-          <h3 className="font-display text-3xl text-cream">The invitation is enough.</h3>
-          <p className="text-textMuted mt-3">Send one plain invitation to one true Keeper, then return to your own keeping.</p>
+          <h3 className="font-display text-3xl text-cream">You're armed.</h3>
+          <p className="text-textMuted mt-3">Take ONE action right now. Send one DM. Post one hook. The wizard resets when you re-open it.</p>
           {nextMilestone && (
             <div className="mt-5 panel p-4" data-testid="affiliate-milestone">
-              <div className="overline mb-2">CREDITED TO YOU</div>
-              <p className="text-cream/90 text-sm">You're <span className="text-gold font-display text-lg">{fmt.money(nextMilestone - earned)}</span> from reaching {fmt.money(nextMilestone)} credited to you in all.</p>
+              <div className="overline mb-2">// NEXT PAYOUT MILESTONE</div>
+              <p className="text-cream/90 text-sm">You're <span className="text-gold font-display text-lg">{fmt.money(nextMilestone - earned)}</span> from reaching {fmt.money(nextMilestone)} in lifetime payouts. One more conversation.</p>
               <div className="h-1.5 bg-borderGold mt-3 relative overflow-hidden">
                 <div className="absolute inset-y-0 left-0 bg-gold" style={{ width: `${Math.min(100, Math.round((earned / nextMilestone) * 100))}%` }} />
               </div>
             </div>
           )}
-          <button onClick={() => setStep(0)} className="btn-ghost mt-6">Begin again</button>
+          <button onClick={() => setStep(0)} className="btn-ghost mt-6">Start fresh</button>
         </div>
       )}
     </div>

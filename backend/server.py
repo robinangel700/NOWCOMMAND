@@ -42,7 +42,7 @@ async def lifespan(_app: FastAPI):
     from seed import seed_all
     await seed_all()
     pdf_service.ensure_pdf(force=True)
-    welcome_book.ensure_pdf(force=True)
+    welcome_book.ensure_pdf()
     # Load admin email-template overrides into the in-memory cache so triggers use them.
     try:
         import email_templates as _et
@@ -259,7 +259,7 @@ async def _finalize_payment_transaction(tx: dict, session: dict):
                     admin["email"],
                     f"💰 New {new_tier} member: {user['email']}",
                     email_service.wrap_html(
-                        f"{user.get('name','')} just took a seat in the room",
+                        f"{user.get('name','')} just crossed the threshold",
                         f"<p>Tier: <strong>{new_tier}</strong></p><p>Amount: ${(tx.get('amount_cents') or 0)/100:.2f}</p>",
                         cta_url=f"{os.environ.get('FRONTEND_BASE_URL','')}/admin?tab=members",
                         cta_label="Open members",
@@ -623,7 +623,7 @@ async def billing_cancel(body: CancelIn, user: dict = Depends(get_current_user))
     if body.action == "downgrade":
         pricing = await _resolve_pricing()
         amt = pricing["foundational_monthly_cents"]
-        stripe_service.update_subscription_price(sub_id, amt, "month", "NOWCOMMAND Quieter Tier")
+        stripe_service.update_subscription_price(sub_id, amt, "month", "NOWCOMMAND Foundational")
         await db.users.update_one({"id": user["id"]}, {"$set": {"tier": "foundational", "stripe_plan": "foundational_monthly"}})
         return {"status": "downgraded", "tier": "foundational"}
     if body.action == "cancel":
@@ -1072,7 +1072,7 @@ async def community_feed(user: dict = Depends(get_current_user)):
 @api.post("/community/posts")
 async def create_post(body: PostIn, user: dict = Depends(get_current_user)):
     if not _is_full_member_or_admin(user):
-        raise HTTPException(403, "The room is for full seats")
+        raise HTTPException(403, "Sovereign tier only")
     db = get_db()
     pid = str(uuid.uuid4())
     await db.posts.insert_one({
@@ -1102,7 +1102,7 @@ async def get_comments(post_id: str, user: dict = Depends(get_current_user)):
 @api.post("/community/posts/{post_id}/comments")
 async def add_comment(post_id: str, body: CommentIn, user: dict = Depends(get_current_user)):
     if not _is_full_member_or_admin(user):
-        raise HTTPException(403, "The room is for full seats")
+        raise HTTPException(403, "Sovereign tier only")
     db = get_db()
     post = await db.posts.find_one({"id": post_id})
     if not post:
@@ -1335,13 +1335,12 @@ async def stripe_connect_webhook(request: Request):
 #  DOWNLOADS
 # ============================================================
 
-@api.get("/downloads/the_way_in")
 @api.get("/downloads/mammon_breaker")
-async def download_the_way_in(user: dict = Depends(get_current_user)):
+async def download_mammon_breaker(user: dict = Depends(get_current_user)):
     if "mammon_breaker" not in (user.get("downloads_available") or []) and user.get("role") != "admin":
         raise HTTPException(403, "Not unlocked")
     pdf_path = pdf_service.ensure_pdf()
-    return FileResponse(pdf_path, media_type="application/pdf", filename="NOWCOMMAND_The_Way_In.pdf")
+    return FileResponse(pdf_path, media_type="application/pdf", filename="Mammon_Breaker_Activation_Codes.pdf")
 
 
 # ============================================================
@@ -1809,7 +1808,7 @@ async def public_article(slug: str):
 @api.get("/vault/articles")
 async def vault_articles(user: dict = Depends(get_current_user)):
     if not _is_member_or_admin(user):
-        raise HTTPException(403, "A full or quieter seat is required")
+        raise HTTPException(403, "Sovereign or Foundational tier required")
     db = get_db()
     rows = await db.articles.find({"published": True, "vault": True}, {"_id": 0, "body_md": 0}).sort("published_at", -1).to_list(500)
     return {"articles": rows}
@@ -1845,6 +1844,7 @@ async def capture_lead(body: LeadIn):
         import email_templates
         subj, html = email_templates.render("lead_optin", {
             "frontend": os.environ.get("FRONTEND_BASE_URL", ""),
+            "fb_group": os.environ.get("FB_GROUP_URL", "https://www.facebook.com/groups/authorityovermammonandchronos"),
         })
         await email_service.send_email(email, subj, html, kind="lead_optin")
     except Exception:
@@ -1958,7 +1958,7 @@ async def public_user_profile(user_id: str, viewer: dict = Depends(get_current_u
     db = get_db()
     u = await db.users.find_one({"id": user_id}, {
         "_id": 0, "id": 1, "name": 1, "bio": 1, "avatar_url": 1,
-        "cover_image_url": 1, "cover_position_y": 1, "location": 1, "website": 1, "keeper_road": 1,
+        "cover_image_url": 1, "cover_position_y": 1, "location": 1, "website": 1,
         "tier": 1, "role": 1, "created_at": 1,
     })
     if not u:
@@ -1982,12 +1982,12 @@ async def admin_email_templates(user: dict = Depends(get_current_user)):
     out = []
     fe = os.environ.get("FRONTEND_BASE_URL", "")
     for key, meta in et.TEMPLATES.items():
-        sample_ctx = {"frontend": fe, "name": "Keeper", "topic": "the Saturday teaching",
+        sample_ctx = {"frontend": fe, "name": "Sovereign", "topic": "your last drop",
                       "title": "Sample title", "preview": "Sample preview",
                       "excerpt": "Sample excerpt", "slug": "sample", "vault": False,
                       "matters": ["A", "B", "C"], "ignore": ["X", "Y"],
                       "one_resource": "The one resource",
-                      "amount": "$22.00", "referred": "a new Keeper"}
+                      "amount": "$22.00", "referred": "a new sovereign"}
         try:
             subj, html = meta["fn"](sample_ctx)
         except Exception as e:
@@ -2027,12 +2027,12 @@ async def admin_send_test_email(key: str, user: dict = Depends(get_current_user)
     import email_templates as et
     fe = os.environ.get("FRONTEND_BASE_URL", "")
     ctx = {"frontend": fe, "name": user.get("name", "Robin"),
-           "topic": "the Saturday teaching", "title": "Guest, Patron, Steward, Heir",
+           "topic": "your last drop", "title": "Sample title",
            "preview": "Sample preview", "excerpt": "Sample excerpt",
            "slug": "sample", "vault": False,
            "matters": ["A", "B", "C"], "ignore": ["X"],
            "one_resource": "The one resource",
-           "amount": "$22.00", "referred": "a new Keeper"}
+           "amount": "$22.00", "referred": "a new sovereign"}
     subj, html = et.render(key, ctx)
     rec = await email_service.send_email(user["email"], "[TEST] " + subj, html, kind=f"test_{key}")
     return {"status": rec.get("status"), "id": rec.get("id"), "error": rec.get("error")}
@@ -2136,52 +2136,33 @@ async def upload_image(payload: dict, user: dict = Depends(get_current_user)):
 # ============================================================
 DEFAULT_BRAND = {
     "site_name": "NOWCOMMAND",
-    "tagline": "What you carry must be received. The way in, designed.",
-    # Only NOWCOMMAND's gold color carries over. The rest follows
-    # unlockroyalcodes.com: ivory parchment, near-black forest ink,
-    # Blackletter features strongly: Grenze Gotisch display lettering,
-    # IM Fell French Canon reading type, IBM Plex Mono for exact data.
-    # Gold stands where Tiffany blue would.
+    "tagline": "Cast out Mammon. Rule the Increase. Operate in Kairos.",
     "primary_hex": "#D4AF37",
     "primary_hi_hex": "#E5C158",
     "ink_hex": "#14231B",
     "bg_hex": "#F3EDE0",
-    "surface_hex": "#FBF8F1",
-    "border_hex": "#D8C9A3",
-    "display_font": "Grenze Gotisch",
-    "body_font": "IM Fell French Canon",
-    "mono_font": "IBM Plex Mono",
+    "surface_hex": "#FBF7EC",
+    "border_hex": "#D8C69A",
+    "display_font": "Blackletter ExtraBold",
+    "body_font": "New Rocker",
+    "mono_font": "Blackletter ExtraBold",
     "logo_url": "",
 }
-
-# Exact values from the retired dark system. A stored brand that still
-# carries these defaults is migrated to the new system on read, while
-# any genuinely custom admin choice is left alone.
-LEGACY_BRAND_DEFAULTS = {
-    "ink_hex": {"#F2EFE9"},
-    "bg_hex": {"#0A0A0A"},
-    "surface_hex": {"#121212"},
-    "border_hex": {"#332D21"},
-    # Felipa was the first overhaul's display face; Robin then directed
-    # that blackletter feature strongly, so a stored Felipa migrates too.
-    "display_font": {"Cormorant Garamond", "Felipa"},
-    "body_font": {"Outfit"},
-    "mono_font": {"JetBrains Mono"},
-}
-
-
-def _brand_with_defaults(stored):
-    brand = {**DEFAULT_BRAND, **(stored or {})}
-    for key, legacy_values in LEGACY_BRAND_DEFAULTS.items():
-        if str(brand.get(key, "")).lower() in {v.lower() for v in legacy_values}:
-            brand[key] = DEFAULT_BRAND[key]
-    return brand
 
 @api.get("/public/brand")
 async def public_brand():
     """Public read-only endpoint so frontend can theme without auth."""
     b = await _get_setting("brand") or {}
-    return _brand_with_defaults(b)
+    merged = {**DEFAULT_BRAND, **b}
+    # Migrate stored pre-rebuild dark brand/fonts to the unlockroyalcodes look.
+    if str(merged.get("bg_hex", "")).lower() in ("#0a0a0a", "#121212"):
+        for k in ("ink_hex", "bg_hex", "surface_hex", "border_hex", "display_font", "body_font", "mono_font"):
+            merged[k] = DEFAULT_BRAND[k]
+    if merged.get("display_font") not in ("Blackletter ExtraBold",):
+        merged["display_font"] = DEFAULT_BRAND["display_font"]
+        merged["body_font"] = DEFAULT_BRAND["body_font"]
+        merged["mono_font"] = DEFAULT_BRAND["mono_font"]
+    return merged
 
 
 @api.post("/admin/brand")
@@ -2191,7 +2172,7 @@ async def admin_set_brand(body: BrandIn, user: dict = Depends(get_current_user))
     update = {k: v for k, v in body.model_dump(exclude_unset=True).items() if v is not None}
     current.update(update)
     await _set_setting("brand", current)
-    return {"brand": _brand_with_defaults(current)}
+    return {"brand": {**DEFAULT_BRAND, **current}}
 
 
 @api.get("/admin/pricing")
@@ -2242,7 +2223,7 @@ async def submit_testimonial(body: TestimonialIn, user: dict = Depends(get_curre
     t = {
         "id": str(uuid.uuid4()),
         "user_id": user["id"],
-        "user_name": user.get("name", "Keeper"),
+        "user_name": user.get("name", "Sovereign"),
         "user_avatar": user.get("avatar_url", ""),
         "headline": body.headline or "",
         "body": body.body,
@@ -2377,7 +2358,7 @@ async def admin_convert_win_to_testimonial(post_id: str, user: dict = Depends(ge
     t = {
         "id": str(uuid.uuid4()),
         "user_id": p["user_id"],
-        "user_name": p.get("user_name", "Keeper"),
+        "user_name": p.get("user_name", "Sovereign"),
         "user_avatar": p.get("user_avatar", ""),
         "headline": "",
         "body": p["body"],
@@ -2394,7 +2375,7 @@ async def admin_convert_win_to_testimonial(post_id: str, user: dict = Depends(ge
             "Robin wants to feature your win",
             email_service.wrap_html(
                 "Your win moved Robin",
-                f"<p>Robin read what you wrote in the room and would like to ask whether it may be published as a witness, in your own words:</p>"
+                f"<p>Robin saw your post in the win thread and would love to feature it as a testimonial:</p>"
                 f"<blockquote style='border-left:3px solid #D4AF37;padding-left:16px;color:#A39F98'>{p['body']}</blockquote>"
                 "<p>If that's a yes, just reply to this email or do nothing \u2014 Robin won't publish without your nod.</p>",
             ),
@@ -2426,17 +2407,17 @@ async def post_drop_comment(drop_id: str, body: DropCommentIn, user: dict = Depe
     cid = str(uuid.uuid4())
     doc = {
         "id": cid, "drop_id": drop_id, "user_id": user["id"],
-        "user_name": user.get("name", "Keeper"), "user_avatar": user.get("avatar_url", ""),
+        "user_name": user.get("name", "Sovereign"), "user_avatar": user.get("avatar_url", ""),
         "user_role": user.get("role", "member"),
         "body": body.body, "deleted": False, "created_at": now_iso(),
     }
     await db.drop_comments.insert_one(doc)
-    # Cross-post to community if requested AND user is full-tier or admin (the room is for full seats)
+    # Cross-post to community if requested AND user is full-tier or admin (community is sovereign-only)
     if body.cross_post_to_community and _is_full_member_or_admin(user):
         pid = str(uuid.uuid4())
         await db.posts.insert_one({
             "id": pid, "user_id": user["id"],
-            "user_name": user.get("name", "Keeper"),
+            "user_name": user.get("name", "Sovereign"),
             "user_role": user.get("role", "member"),
             "user_avatar": user.get("avatar_url", ""),
             "body": f"💬 On the drop \"{d['title']}\":\n\n{body.body}",
@@ -2494,7 +2475,7 @@ async def dm_send(body: DMSendIn, user: dict = Depends(get_current_user)):
         "id": str(uuid.uuid4()),
         "thread_key": tk,
         "sender_id": user["id"],
-        "sender_name": user.get("name", "Keeper"),
+        "sender_name": user.get("name", "Sovereign"),
         "sender_avatar": user.get("avatar_url", ""),
         "recipient_id": body.recipient_id,
         "body": body.body,
@@ -2614,7 +2595,7 @@ async def download_welcome_book(user: dict = Depends(get_current_user)):
     if user.get("tier") not in ("full", "foundational") and user.get("role") != "admin":
         raise HTTPException(403, "Active membership required")
     path = welcome_book.ensure_pdf()
-    return FileResponse(path, media_type="application/pdf", filename="NOWCOMMAND_The_House_That_Holds.pdf")
+    return FileResponse(path, media_type="application/pdf", filename="Dominion_Over_Mammon.pdf")
 
 
 @api.post("/admin/regenerate-welcome-book")
@@ -2625,7 +2606,7 @@ async def admin_regen_welcome_book(user: dict = Depends(get_current_user)):
 
 
 # ============================================================
-#  FILE UPLOAD (PDF / audio for your books)
+#  FILE UPLOAD (PDF / audio for Dominion library)
 # ============================================================
 _ALLOWED_FILE_EXT = {
     "application/pdf": "pdf",
@@ -2671,10 +2652,10 @@ async def upload_file(payload: dict, user: dict = Depends(get_current_user)):
 DEFAULT_DOMINION = {
     "book_url": "",
     "book_status": "forthcoming",
-    "book_note": "The House That Holds, the welcome book for the three Keeper roads, is in your downloads from the first day.",
+    "book_note": "Dominion Over Mammon & The Spirit of Delay — the full volume is being finalized. The Field Notes edition is already bundled inside your Activation Codes PDF.",
     "audiobook_url": "",
     "audiobook_status": "forthcoming",
-    "audiobook_note": "A narrated edition is being prepared. It will appear here when it is ready, and not before.",
+    "audiobook_note": "The narrated edition is being recorded. It unlocks here automatically the moment it lands.",
 }
 
 
@@ -2758,19 +2739,19 @@ async def my_badges(user: dict = Depends(get_current_user)):
                 "earned": bool(earned), "progress": progress, "goal": goal}
 
     badges = [
-        badge("threshold", "Entered the Room", "You took your seat in NOWCOMMAND.", "crown", True),
-        badge("first_note", "First Margin", "Saved your first private note on a teaching.", "book", notes >= 1, notes, 1),
-        badge("scribe", "The Keeper of Margins", "Saved five private notes. You keep what you see.", "feather", notes >= 5, notes, 5),
-        badge("first_quiz", "First Honest Test", "Completed the honest test on a teaching.", "target", quizzes >= 1, quizzes, 1),
-        badge("collector", "The Returning Reader", "Kept three teachings to return to.", "bookmark", bookmarks >= 3, bookmarks, 3),
+        badge("threshold", "Crossed the Threshold", "You claimed your seat in NOWCOMMAND.", "crown", True),
+        badge("first_note", "First Codex", "Saved your first note on a drop.", "book", notes >= 1, notes, 1),
+        badge("scribe", "The Scribe", "Saved 5 notes — you study the codes.", "feather", notes >= 5, notes, 5),
+        badge("first_quiz", "Initiate", "Completed your first quiz.", "target", quizzes >= 1, quizzes, 1),
+        badge("collector", "Collector", "Bookmarked 3 drops to return to.", "bookmark", bookmarks >= 3, bookmarks, 3),
         badge("voice", "A Voice in the Room", "Made your first community post.", "message", posts >= 1, posts, 1),
-        badge("conversationalist", "A Steady Presence", "Left five comments in the room.", "messages", comments >= 5, comments, 5),
-        badge("win_sharer", "What Held", "Named what held this week in the room.", "trophy", wins >= 1, wins, 1),
-        badge("witness", "The Witness", "Offered a plain account of what changed.", "sparkles", testimonials >= 1, testimonials, 1),
-        badge("multiplier", "Brought a Keeper", "A Keeper you brought took a seat through your link.", "users", referrals >= 1, referrals, 1),
+        badge("conversationalist", "Conversationalist", "Left 5 comments.", "messages", comments >= 5, comments, 5),
+        badge("win_sharer", "Win Sharer", "Posted a win in the weekly thread.", "trophy", wins >= 1, wins, 1),
+        badge("witness", "The Witness", "Submitted a testimony.", "sparkles", testimonials >= 1, testimonials, 1),
+        badge("multiplier", "Multiplier", "Brought another sovereign through your link.", "users", referrals >= 1, referrals, 1),
         badge("week_one", "Week One", "7 days as a member.", "calendar", days_member >= 7, days_member, 7),
         badge("month_one", "Month One", "30 days as a member.", "moon", days_member >= 30, days_member, 30),
-        badge("season", "A Full Season", "Ninety days keeping the standard.", "flame", days_member >= 90, days_member, 90),
+        badge("season", "A Full Season", "90 days holding the posture.", "flame", days_member >= 90, days_member, 90),
     ]
     earned = [b for b in badges if b["earned"]]
     return {"badges": badges, "earned_count": len(earned), "total": len(badges), "days_member": days_member}
@@ -2853,14 +2834,14 @@ async def admin_health(user: dict = Depends(get_current_user)):
     seats_left = cap - (active_full + active_found)
 
     alerts = []
-    if churn_pct > 5: alerts.append({"level": "warn", "msg": f"Cancellations at {churn_pct}% over 30 days. Read the reasons in Admin before changing anything."})
-    if inactive_14 > 0: alerts.append({"level": "info", "msg": f"{inactive_14} member(s) have not visited in 14 days. A quiet personal note is worth more than a campaign."})
+    if churn_pct > 5: alerts.append({"level": "warn", "msg": f"Churn at {churn_pct}% (30d) — open Steward of Stewards and personally reach out to last 5 cancellers."})
+    if inactive_14 > 0: alerts.append({"level": "info", "msg": f"{inactive_14} member(s) inactive 14+ days — the win-back scheduler is handling them. Consider a personal DM to the top 3."})
     if failed_payments > 0: alerts.append({"level": "warn", "msg": f"{failed_payments} failed payment(s) on file — Stripe is auto-retrying. Review in /admin?tab=members."})
     if pending_testimonials >= 3: alerts.append({"level": "info", "msg": f"{pending_testimonials} testimonials waiting — approve in /admin?tab=testimonials."})
-    if drops_scheduled == 0: alerts.append({"level": "warn", "msg": "No Saturday teaching is scheduled. Queue the next teaching."})
-    if seats_left <= 30 and seats_left > 0: alerts.append({"level": "info", "msg": f"{seats_left} seats remain in the room."})
-    if seats_left <= 0: alerts.append({"level": "info", "msg": "The room is full. The waitlist is open."})
-    if not alerts: alerts.append({"level": "good", "msg": "The room is in order. Teach on Saturday. Keep the standard."})
+    if drops_scheduled == 0: alerts.append({"level": "warn", "msg": "No drops scheduled — Saturday's transmission needs to be queued."})
+    if seats_left <= 30 and seats_left > 0: alerts.append({"level": "info", "msg": f"Only {seats_left} seats left before doors close — raise the price?"})
+    if seats_left <= 0: alerts.append({"level": "info", "msg": "Doors are closed. Time to raise the price and open a waitlist phase."})
+    if not alerts: alerts.append({"level": "good", "msg": "All systems healthy. Stay in praise. Keep dropping."})
 
     return {
         "active_full": active_full, "active_foundational": active_found,
@@ -2883,42 +2864,36 @@ async def admin_health(user: dict = Depends(get_current_user)):
 @api.get("/public/faq")
 async def public_faq():
     return {"sections": [
-        {"title": "The Room and the Three Roads", "qa": [
-            {"q": "What is NOWCOMMAND?", "a": "NOWCOMMAND is a private membership room for the Keeper, the person who carries something consequential and wants a room worthy of it. The work is plain. What you carry must be received by someone else, and the way in was never designed. Here, we design it."},
-            {"q": "What are the three roads?", "a": "The Collector-Patron keeps an estate, a collection, land, or a name, and must hand on stewardship, not only assets. The Kingdom Steward carries payroll, family, and a house whose order must hold in their absence. The Aesthete Worldbuilder makes work people admire, and must give the right people a path to enter it without shrinking it. One room, one membership. The road changes your first matter and the order of your teachings."},
-            {"q": "Who is this not for?", "a": "It is not for a person who wants rescue, tactics, formulas, or a promise that money will arrive. It is not done for you. You will do the work. Robin teaches, shows the seeing, and keeps the standard of the room."},
-            {"q": "What do I receive?", "a": "A teaching every Saturday, the founding nine teachings in your road order, the library of deeper pieces, the private room, your own notes and bookmarks, one honest test with each teaching, two books to download on the first day, and a monthly Keeping Letter. Short teachings under fifteen minutes are marked plainly."},
+        {"title": "Access & Onboarding", "qa": [
+            {"q": "How do I access my membership after paying?", "a": "You're redirected automatically to /checkout/success the moment Stripe confirms payment. From there you can download the Mammon Breaker Activation Codes PDF and the Dominion Over Mammon welcome book, and the Setup Wizard walks you through the first 60 seconds."},
+            {"q": "Where do I download the Activation Codes / Welcome Book?", "a": "Dashboard top-right has both download buttons. They're also emailed to you in the onboarding email."},
+            {"q": "I didn't get my welcome email.", "a": "Check spam. Add robinangel700@gmail.com to your contacts. You can still download both PDFs from your dashboard right now."},
+            {"q": "What happens every Saturday?", "a": "A new drop auto-publishes to your dashboard and a gold-banner post lands in the community. You'll be emailed too — unless you turn that off in your notification preferences."},
         ]},
-        {"title": "Entering and the First Days", "qa": [
-            {"q": "How do I enter after paying?", "a": "Stripe confirms your payment and returns you to NOWCOMMAND. Your seat is active, your two books are ready to download, and the first steps ask you to choose your road and read the manifesto."},
-            {"q": "Where are the two books?", "a": "The Way In and The House That Holds are in your dashboard from the first day. The welcome email carries the same path back to them."},
-            {"q": "I did not receive the welcome email.", "a": "Look in spam first, and add the sender to your contacts. Your seat and your books do not depend on the email. Sign in and open your dashboard."},
-            {"q": "What happens every Saturday?", "a": "A new teaching is placed in the room. One situation, the misread, the distinction, one exact move, and one honest test. You may receive an email when it lands, and you can turn that off in your preferences."},
-            {"q": "What is the Tuesday letter?", "a": "One plain teaching each Tuesday for free readers. It is the public path toward the room. The Saturday teaching and the library belong to members."},
+        {"title": "Billing & Money", "qa": [
+            {"q": "How does billing work?", "a": "Stripe auto-renews monthly or annually. You can update your card in the Stripe portal from /stewardship at any time. Stripe also handles smart-retry if a payment fails."},
+            {"q": "What's your refund policy?", "a": "All purchases are final and non-refundable. By subscribing you acknowledge you've reviewed the Terms and the no-refund policy. If you need to step away, use the Pause feature inside /stewardship."},
+            {"q": "Can I pause my membership?", "a": "Yes — /stewardship → Review options → Pause. Your seat is held, billing stops, and you resume in one click."},
+            {"q": "Can I cancel?", "a": "Yes — same flow. The cancel funnel will offer you softer landings (pause, $11 foundational tier) before final cancel. All custom data is wiped on final cancel per the terms."},
+            {"q": "What's the $11 foundational tier?", "a": "A softer-landing tier that appears inside the cancel flow. Foundational members keep the activation PDF, the welcome book, foundational drops, and their notes — but lose community + premium drops. You can return to Sovereign anytime."},
         ]},
-        {"title": "Price, Pause, and Leaving", "qa": [
-            {"q": "What does it cost?", "a": "The price is stated plainly on the pricing page before you pay. Founder pricing runs for the first twenty-one days after the room opens, and the standard monthly price follows it. The annual seat is also stated there. There are no hidden charges from NOWCOMMAND."},
-            {"q": "How does billing work?", "a": "Stripe renews your seat monthly or annually, as you chose. You can update your card from your stewardship page. If a payment fails, Stripe retries it and we write to you plainly."},
-            {"q": "What is the refund policy?", "a": "Purchases are final and non-refundable, and that is stated before you pay. If your season changes, you may pause your seat or step down to the quieter tier instead of leaving at once."},
-            {"q": "Can I pause?", "a": "Yes. From your stewardship page you may pause. Billing stops, your seat is held, and you may resume when the season turns."},
-            {"q": "Can I cancel?", "a": "Yes, from the same page. You will be shown the pause and the quieter tier first, because some people only need a slower season. If you still choose to leave, the cancellation is completed there and your private material is removed as the terms state."},
-            {"q": "What is the quieter tier?", "a": "It is a lower-priced seat offered inside the leaving flow for a member who needs a slower season. It keeps the books, the founding teachings, and your notes. The room and the newest teachings wait for your return to the full seat."},
+        {"title": "Content & Community", "qa": [
+            {"q": "Where is the One Page Manifesto?", "a": "Pinned in the community sidebar at /community and also at /about."},
+            {"q": "How do I post in the community?", "a": "Sovereign members can post and comment at /community. Foundational tier is read-only."},
+            {"q": "Can I DM another member?", "a": "Yes. Visit their profile and click Message. Rate-limited to 20 messages/minute to protect everyone."},
+            {"q": "How do I share a win?", "a": "Post in the Weekly Biggest Win thread or submit a testimony at /testimonials. Robin reviews submissions before publishing."},
         ]},
-        {"title": "The Room, Privacy, and Your Work", "qa": [
-            {"q": "Is the room private?", "a": "Yes. Members are not listed in public. What is shared in the room stays in the room. Robin moderates, and selling or private pressure on members is not permitted."},
-            {"q": "Can I write to another member?", "a": "Yes, from their profile, inside the membership. Keep it plain and kind. Rate limits protect the quiet of the room."},
-            {"q": "What are notes and bookmarks for?", "a": "Your private margin. Save the teaching that names your situation, write what you saw, and return when the test has had time to tell the truth. Your notes are yours."},
-            {"q": "May I share a witness?", "a": "A member may offer a plain account of what changed. Robin reads every one before anything is published. No witness is promised, bought, or used as a guarantee for another person."},
+        {"title": "Affiliate (Multiplication)", "qa": [
+            {"q": "How does affiliate work?", "a": "Share your link from /stewardship → Multiply. You earn 50% of every payment from anyone who joins through you — for life."},
+            {"q": "When do I get paid?", "a": "Affiliate earnings are tracked in real time. Robin issues payouts via Stripe at her discretion based on her stated payout schedule. Contact via the support flow if you have questions about a specific payout."},
+            {"q": "Where's the Sales Wizard?", "a": "/stewardship → Sales Wizard. 6-step weekly playbook with hooks, DM scripts, objection handling."},
         ]},
-        {"title": "Bringing a Keeper", "qa": [
-            {"q": "How does bringing a Keeper work?", "a": "Your stewardship page carries your personal link. When a person you brought takes a seat through it, half of each payment they make is credited to you for as long as they remain, under the published terms."},
-            {"q": "When am I paid?", "a": "Credits are tracked in your account as they occur. Payouts are issued through Stripe on the schedule stated in your stewardship page. If a number looks wrong, write to Robin with the date and the amount."},
-            {"q": "How should I invite someone?", "a": "Plainly, once, and only a person who truly carries something consequential. Say what the room is, say the price, and let them sit with it in quiet. Do not chase. A Keeper recognizes a worthy room without being pressed."},
+        {"title": "Privacy & Security", "qa": [
+            {"q": "Is my data safe?", "a": "Your account is protected by JWT auth + bcrypt password hashing. Payments are processed by Stripe (PCI-compliant) — we never see your card. See /legal/privacy for full details."},
+            {"q": "Can I delete my account?", "a": "Yes. Cancel from /stewardship and all custom data is removed automatically."},
         ]},
-        {"title": "Privacy and Help", "qa": [
-            {"q": "Is my data safe?", "a": "Your password is stored only as a secure hash. Payments are handled by Stripe, and NOWCOMMAND never sees your full card. The privacy policy states the rest in plain terms."},
-            {"q": "Can I delete my account?", "a": "Yes. Cancel from your stewardship page and your private material is removed as the terms state, or write to Robin and ask for deletion."},
-            {"q": "I still need help.", "a": "Write to Robin from the support page. Messages are read and answered in batches, usually within three working days. For a billing matter, include the date and the amount so it can be found quickly."},
+        {"title": "Still need help?", "qa": [
+            {"q": "I went through everything and still need help.", "a": "Email Robin directly at robinangel700@gmail.com. Robin reads every message but responds in batches — expect a reply within 3 business days. The community at /community is the fastest path for most questions."},
         ]},
     ]}
 
@@ -2932,7 +2907,7 @@ async def public_legal(doc: str):
     docs = {
         "privacy": {
             "title": "Privacy Policy",
-            "updated": "2026-12-23",
+            "updated": "2026-06-11",
             "body_md": f"""**{company}** operates {site} ({domain}). This Privacy Policy explains what data we collect, why, and how we protect it.
 
 ## What we collect
@@ -2963,7 +2938,7 @@ Stripe (payments), Resend (email delivery), MongoDB Atlas (database). Each is bo
         },
         "terms": {
             "title": "Terms of Service",
-            "updated": "2026-12-23",
+            "updated": "2026-06-11",
             "body_md": f"""These Terms govern your use of {site} ({domain}), operated by {company}.
 
 ## 1. Acceptance
@@ -2973,28 +2948,28 @@ By creating an account or purchasing a subscription, you agree to these Terms in
 You must be at least 18 years old and capable of forming a binding contract.
 
 ## 3. Membership tiers & pricing
-{site} offers a Keeper membership at $44/month or $500/year (founder pricing during the first 21 days after the room opens; $77/month thereafter). A quieter tier at $11/month is available as a step-down option inside the leaving flow. All prices are in USD.
+{site} offers a Sovereign membership at $44/month or $500/year (founder pricing during the first 21 days of launch; $77/month thereafter). A Foundational tier at $11/month is available as a downgrade option only. All prices are in USD.
 
 ## 4. Auto-renewal
 Subscriptions auto-renew until canceled. You may cancel, pause, or downgrade at any time from /stewardship. Cancellation takes effect at the end of your current billing period unless otherwise stated.
 
 ## 5. No refunds
-**All purchases are final and non-refundable.** By purchasing you acknowledge that you have read the membership description, the price, and this no-refund policy, and have made an informed decision. If circumstances change, you may pause or downgrade — but no refunds will be issued. This includes annual subscriptions.
+**All purchases are final and non-refundable.** By purchasing you acknowledge you've reviewed the membership description, the Mammon Breaker preview, and the testimonials, and have made an informed decision. If circumstances change, you may pause or downgrade — but no refunds will be issued. This includes annual subscriptions.
 
 ## 6. Content & spiritual context
-{site} is a faith-rooted, Christian membership room for people who keep consequential things. Content references Scripture and the keeping of a house, a collection, a company, and a body of work. It is not a substitute for financial, medical, legal, tax, or mental-health advice, and it does not replace your own advisors. You assume full responsibility for any decisions you make based on the content.
+{site} is a faith-based, Christian membership. Content references scripture, prayer, prophetic concepts, and spiritual realities (Mammon, Chronos, Kairos). It is not a substitute for financial, medical, legal, or mental-health advice. You assume full responsibility for any decisions you make based on the content.
 
 ## 7. No financial guarantees
-{site} does not promise income, outcomes, or results of any kind. A member witness, if published, is one person's account and not a promise to another person.
+{site} does not promise specific financial outcomes. Testimonials are individual experiences and not representative of typical results.
 
 ## 8. Conduct
 You agree not to harass, dox, spam, or sell to other members. Robin reserves the right to remove any member at any time without refund for violation of community rules. No screen-recording, no sharing of paid content outside the membership.
 
 ## 9. Intellectual property
-All content (teachings, essays, library pieces, manifesto, books, audio, and video) is the property of {company} and licensed to you for personal, non-commercial use during your active membership. On cancellation, your license terminates.
+All content (drops, articles, manifesto, PDFs, audio, video) is the property of {company} and licensed to you for personal, non-commercial use during your active membership. On cancellation, your license terminates.
 
 ## 10. Affiliate program
-The 50% share for a member you brought is credited under the published schedule for as long as that member remains. Self-referrals, refund-fraud, and abusive patterns void the affiliate account.
+The 50% lifetime affiliate payout is honored at {company}'s discretion based on the published schedule. Self-referrals, refund-fraud, and abusive patterns void the affiliate account.
 
 ## 11. Limitation of liability
 To the maximum extent permitted by law, {company}'s total liability is capped at the amount you paid in the 12 months preceding the claim.
@@ -3011,17 +2986,17 @@ We may update these Terms. Continued use after an update constitutes acceptance.
         },
         "disclaimer": {
             "title": "Disclaimer",
-            "updated": "2026-12-23",
-            "body_md": f"""{site} provides faith-rooted educational content from a Christian perspective, for people who keep consequential things. We are not financial advisors, attorneys, accountants, doctors, or licensed therapists.
+            "updated": "2026-06-11",
+            "body_md": f"""{site} provides spiritual, educational, and motivational content from a Christian perspective. We are not financial advisors, attorneys, accountants, doctors, or licensed therapists.
 
 Nothing on this site constitutes financial, legal, tax, medical, or psychological advice. All decisions you make based on content from {site} are your own responsibility. {company} expressly disclaims any and all liability for outcomes resulting from action or inaction based on our content.
 
-No witness, example, or teaching on this site is a guarantee. What another person received does not promise what you will receive.
+Testimonials are individual experiences and not guarantees. Past results do not predict future outcomes.
 """
         },
         "cookies": {
             "title": "Cookie & Local Storage Policy",
-            "updated": "2026-12-23",
+            "updated": "2026-06-11",
             "body_md": f"""{site} uses minimal browser storage:
 
 - **Auth token**: stored in localStorage to keep you signed in. Cleared when you log out.

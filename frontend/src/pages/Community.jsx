@@ -1,3 +1,4 @@
+import Markdown from "../components/Markdown";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, fmt } from "../lib/api";
@@ -20,7 +21,7 @@ export default function Community() {
   const post = async (e) => {
     e.preventDefault();
     if (!body.trim()) return;
-    try { await api.post("/community/posts", { body, kind }); setBody(""); setKind("regular"); load(); toast.success("Placed in the room"); }
+    try { await api.post("/community/posts", { body, kind }); setBody(""); setKind("regular"); load(); toast.success("Posted"); }
     catch (e) { console.error("Community post failed", e); toast.error("Could not post"); }
   };
 
@@ -54,9 +55,9 @@ export default function Community() {
   if (user?.tier === "foundational") {
     return (
       <div className="min-h-screen px-6 py-24 max-w-2xl mx-auto">
-        <div className="overline mb-4">THE ROOM</div>
-        <h1 className="font-display text-5xl text-cream">The room is for full seats.</h1>
-        <p className="text-textMuted mt-3 leading-relaxed">Your quieter seat keeps your books, the founding teachings, and your private margin. The private room and each new Saturday teaching belong to the full seat. You may return to the full seat from your stewardship page.</p>
+        <div className="overline mb-4">// COMMUNITY</div>
+        <h1 className="font-display text-5xl text-cream">Sovereign tier only.</h1>
+        <p className="text-textMuted mt-3">The community is reserved for Sovereign members. Upgrade from Billing to enter.</p>
       </div>
     );
   }
@@ -66,25 +67,25 @@ export default function Community() {
       <div className="max-w-6xl mx-auto grid lg:grid-cols-12 gap-10">
         <aside className="lg:col-span-4 space-y-6">
           <div className="panel p-6">
-            <div className="overline mb-3">THE MANIFESTO</div>
-            <pre className="whitespace-pre-wrap font-display text-xl text-cream leading-snug">{feed.manifesto?.body_md || "What you carry must be received. The way in was never designed. Here, we design it."}</pre>
+            <div className="overline mb-3">// THE MANIFESTO</div>
+            <Markdown>{feed.manifesto?.body_md || "Manifesto pending…"}</Markdown>
           </div>
           <div className="panel p-6">
-            <div className="overline mb-3">THE HOUSE RULES</div>
-            <pre className="whitespace-pre-wrap text-sm text-textMuted leading-relaxed">{feed.rules?.body_md || "Speak plainly. Bring the real situation. What is shared in the room stays in the room."}</pre>
+            <div className="overline mb-3">// HOUSE RULES</div>
+            <Markdown>{feed.rules?.body_md || "Rules pending…"}</Markdown>
           </div>
         </aside>
 
         <div className="lg:col-span-8">
-          <div className="overline mb-4">THE PRIVATE ROOM</div>
-          <h1 className="font-display text-4xl text-cream mb-6">Keepers among keepers.</h1>
+          <div className="overline mb-4">// COMMUNITY FEED</div>
+          <h1 className="font-display text-4xl text-cream mb-6">The Sovereign Vault</h1>
 
           <form onSubmit={post} className="panel p-5 mb-8" data-testid="new-post-form">
-            <textarea data-testid="new-post-body" rows={3} value={body} onChange={(e) => setBody(e.target.value)} placeholder="Name the real situation plainly…" />
+            <textarea data-testid="new-post-body" rows={3} value={body} onChange={(e) => setBody(e.target.value)} placeholder="Share a win, ask a question, drop a code…" />
             <div className="mt-3 flex items-center gap-3">
               <label className="text-xs font-mono uppercase tracking-[0.2em] text-textMuted flex items-center gap-2">
                 <input type="checkbox" checked={kind === "win"} onChange={(e) => setKind(e.target.checked ? "win" : "regular")} className="!w-4 !h-4" style={{width:16,height:16}}/>
-                Mark as What Held
+                Tag as Biggest Win
               </label>
               <button type="submit" data-testid="new-post-submit" className="btn-gold ml-auto"><Send className="w-4 h-4"/> Post</button>
             </div>
@@ -95,7 +96,7 @@ export default function Community() {
               <div key={p.id} data-testid={`post-${p.id}`} className={`panel p-6 ${p.gold_banner ? "border-gold/60" : ""}`}>
                 {p.gold_banner && (
                   <div className="-m-6 mb-4 px-6 py-2 bg-gold text-[#14231B] font-mono text-xs tracking-[0.3em] uppercase flex items-center justify-between">
-                    <span>SATURDAY TEACHING · {p.drop_title}</span>
+                    <span>// NEW DROP · {p.drop_title}</span>
                     {p.drop_id && <Link to={`/drops/${p.drop_id}`} className="hover:underline">Open →</Link>}
                   </div>
                 )}
@@ -103,12 +104,12 @@ export default function Community() {
                   <div className="flex items-center gap-3">
                     <div className="w-9 h-9 bg-borderGold flex items-center justify-center font-display text-gold">{(p.user_name || "?")[0]?.toUpperCase()}</div>
                     <div>
-                      <div className="text-cream font-medium">{p.user_name} {p.user_role === "admin" && <span className="overline ml-2">ROBIN</span>}</div>
+                      <div className="text-cream font-medium">{p.user_name} {p.user_role === "admin" && <span className="overline ml-2">// ROBIN</span>}</div>
                       <div className="text-xs font-mono text-textDim">{fmt.datetime(p.created_at)}</div>
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    {p.kind === "win" && <span className="overline">WHAT HELD</span>}
+                    {p.kind === "win" && <span className="overline">WIN</span>}
                     {p.pinned && <Pin className="w-4 h-4 text-gold"/>}
                     {user?.role === "admin" && (
                       <>
@@ -135,14 +136,14 @@ export default function Community() {
                       </div>
                     ))}
                     <div className="flex gap-2 pt-2">
-                      <input data-testid={`comment-input-${p.id}`} value={commentBodies[p.id] || ""} onChange={(e) => setCommentBodies({ ...commentBodies, [p.id]: e.target.value })} placeholder="Answer plainly…" />
+                      <input data-testid={`comment-input-${p.id}`} value={commentBodies[p.id] || ""} onChange={(e) => setCommentBodies({ ...commentBodies, [p.id]: e.target.value })} placeholder="Add a comment…" />
                       <button data-testid={`comment-submit-${p.id}`} onClick={() => submitComment(p.id)} className="btn-gold !py-2 !px-4 text-xs">Send</button>
                     </div>
                   </div>
                 )}
               </div>
             ))}
-            {feed.posts.length === 0 && <p className="text-textMuted">The room is quiet. Name what held this week, or bring the situation you are truly carrying.</p>}
+            {feed.posts.length === 0 && <p className="text-textMuted">No posts yet. Be first.</p>}
           </div>
         </div>
       </div>

@@ -177,7 +177,6 @@ class ProfileIn(BaseModel):
     location: Optional[str] = None
     website: Optional[str] = None
     setup_completed: Optional[bool] = None
-    keeper_road: Optional[Literal["collector", "steward", "worldbuilder"]] = None
 
 
 class EmailTemplateUpdate(BaseModel):

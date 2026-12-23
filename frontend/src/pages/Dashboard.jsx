@@ -43,12 +43,12 @@ export default function Dashboard() {
 
   const downloadPDF = async () => {
     try {
-      const resp = await api.get("/downloads/the_way_in", { responseType: "blob" });
+      const resp = await api.get("/downloads/mammon_breaker", { responseType: "blob" });
       const url = window.URL.createObjectURL(new Blob([resp.data], { type: "application/pdf" }));
       const a = document.createElement("a"); a.href = url;
-      a.download = "NOWCOMMAND_The_Way_In.pdf";
+      a.download = "Mammon_Breaker_Activation_Codes.pdf";
       a.click(); window.URL.revokeObjectURL(url);
-      toast.success("The Way In is downloading");
+      toast.success("Codes downloaded");
     } catch (e) { console.error("PDF download failed", e); toast.error("Unable to download"); }
   };
 
@@ -62,8 +62,8 @@ export default function Dashboard() {
       }
       const resp = await api.get("/downloads/welcome_book", { responseType: "blob" });
       const url = window.URL.createObjectURL(new Blob([resp.data], { type: "application/pdf" }));
-      const a = document.createElement("a"); a.href = url; a.download = "NOWCOMMAND_The_House_That_Holds.pdf"; a.click(); window.URL.revokeObjectURL(url);
-      toast.success("The House That Holds is downloading");
+      const a = document.createElement("a"); a.href = url; a.download = "Dominion_Over_Mammon.pdf"; a.click(); window.URL.revokeObjectURL(url);
+      toast.success("Book downloaded");
     } catch (e) { console.error("Book download failed", e); toast.error("Could not download"); }
   };
 
@@ -73,27 +73,18 @@ export default function Dashboard() {
   const quickWins = published.filter((d) => d.quick_win);
 
   const tierLabel = {
-    full: "FULL SEAT", foundational: "QUIETER SEAT", admin: "ROBIN",
-    canceled: "CLOSED", none: "NOT OPEN", paused: "PAUSED",
-  }[user?.tier] || "KEEPER";
-  const roadLabel = {
-    collector: "The Collector-Patron · first matter: possession",
-    steward: "The Kingdom Steward · first matter: entrustment",
-    worldbuilder: "The Aesthete Worldbuilder · first matter: fascination",
-  }[user?.keeper_road] || "Choose your road in your profile";
-  const roadTeachings = published.filter((d) => (d.tags || []).some((t) => String(t).toLowerCase().includes(
-    user?.keeper_road === "collector" ? "collector" : user?.keeper_road === "steward" ? "steward" : user?.keeper_road === "worldbuilder" ? "worldbuilder" : "___none___"
-  )));
-  const orderedPublished = [...roadTeachings, ...published.filter((d) => !roadTeachings.includes(d))];
+    full: "SOVEREIGN", foundational: "FOUNDATIONAL", admin: "ADMIN",
+    canceled: "CANCELED", none: "NOT ACTIVE", paused: "PAUSED",
+  }[user?.tier] || "MEMBER";
 
   if (user?.tier === "none" || user?.tier === "canceled") {
     return (
       <div className="min-h-screen px-6 lg:px-10 py-24">
         <div className="max-w-3xl">
-          <div className="overline mb-4">YOUR SEAT IS NOT OPEN</div>
-          <h1 className="font-display text-5xl text-cream">Your seat is not open yet.</h1>
-          <p className="text-textMuted mt-4">The price and the terms are stated plainly. When your seat opens, your road and your books will be here.</p>
-          <Link to="/pricing" data-testid="upgrade-cta" className="btn-gold mt-8 inline-flex">See the room and the price</Link>
+          <div className="overline mb-4">// SEAT INACTIVE</div>
+          <h1 className="font-display text-5xl text-cream">Your seat isn't active.</h1>
+          <p className="text-textMuted mt-4">Cross the threshold to unlock the dashboard.</p>
+          <Link to="/pricing" data-testid="upgrade-cta" className="btn-gold mt-8 inline-flex">Claim a seat</Link>
         </div>
       </div>
     );
@@ -105,25 +96,25 @@ export default function Dashboard() {
       <div className="max-w-7xl mx-auto">
         <div className="flex flex-wrap items-end justify-between gap-6 mb-12">
           <div>
-            <div className="overline mb-3">YOUR ROAD &middot; {tierLabel}</div>
-            <h1 className="font-display text-5xl md:text-6xl text-cream leading-none">Welcome back, {user?.name?.split(" ")[0] || "Keeper"}.</h1>
-            <p className="text-textMuted mt-3">{roadLabel}. Pick up the teaching where you left it. One exact move is enough for today.</p>
+            <div className="overline mb-3">// DASHBOARD &middot; {tierLabel}</div>
+            <h1 className="font-display text-5xl md:text-6xl text-cream leading-none">Welcome back, {user?.name?.split(" ")[0] || "Sovereign"}.</h1>
+            <p className="text-textMuted mt-3">The codes are still moving. Pick up where you left off.</p>
           </div>
           <button data-testid="dashboard-download" onClick={downloadPDF} className="btn-gold">
-            <Download className="w-4 h-4" /> The Way In
+            <Download className="w-4 h-4" /> Activation Codes
           </button>
           <button data-testid="dashboard-book" onClick={downloadBook} className="btn-ghost">
-            <Download className="w-4 h-4" /> The House That Holds
+            <Download className="w-4 h-4" /> Welcome Book
           </button>
         </div>
 
         {/* Stats grid */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-borderGold mb-12">
           {[
-            { icon: Sparkles, label: "Teachings in the room", v: progress?.total_drops ?? 0 },
-            { icon: BookOpen, label: "Notes in your margin", v: progress?.notes_count ?? 0 },
-            { icon: TrendingUp, label: "Honest tests taken", v: progress?.quizzes_taken ?? 0 },
-            { icon: Clock, label: "Days since you last visited", v: progress?.days_since_last_login ?? 0 },
+            { icon: Sparkles, label: "Drops live", v: progress?.total_drops ?? 0 },
+            { icon: BookOpen, label: "Notes saved", v: progress?.notes_count ?? 0 },
+            { icon: TrendingUp, label: "Quizzes taken", v: progress?.quizzes_taken ?? 0 },
+            { icon: Clock, label: "Days since last login", v: progress?.days_since_last_login ?? 0 },
           ].map((s) => (
             <div key={s.label} className="bg-void p-6 md:p-8">
               <s.icon className="w-5 h-5 text-gold mb-3" />
@@ -137,15 +128,15 @@ export default function Dashboard() {
           {/* Drops feed */}
           <div className="lg:col-span-2">
             <div className="flex items-baseline justify-between mb-6">
-              <h2 className="font-display text-3xl text-cream">The Saturday Teachings</h2>
+              <h2 className="font-display text-3xl text-cream">Latest Drops</h2>
               <Link to="/drops" data-testid="view-all-drops" className="overline hover:text-goldHi">View all &rarr;</Link>
             </div>
             <div className="space-y-4">
-              {orderedPublished.slice(0, 5).map((d) => (
+              {published.slice(0, 5).map((d) => (
                 <Link key={d.id} to={`/drops/${d.id}`} data-testid={`drop-card-${d.id}`} className="block panel p-6 hover:translate-y-[-2px] transition-transform">
                   <div className="flex items-center gap-3 mb-2">
-                    <span className="overline">{d.tags?.[0] || (d.foundational ? "ALL ROADS" : "FULL SEAT")}</span>
-                    {d.quick_win && <span className="overline text-cream">SHORT TEACHING &middot; UNDER 15 MIN</span>}
+                    <span className="overline">{d.foundational ? "FOUNDATIONAL" : "FULL"}</span>
+                    {d.quick_win && <span className="overline text-cream">QUICK WIN &middot; UNDER 15 MIN</span>}
                   </div>
                   <h3 className="font-display text-2xl text-cream">{d.title}</h3>
                   <p className="text-textMuted text-sm mt-2 line-clamp-2">{d.insight_preview || (d.body_md || "").slice(0, 160)}</p>
@@ -154,14 +145,14 @@ export default function Dashboard() {
               ))}
               {published.length === 0 && (
                 <div className="panel p-8 text-center">
-                  <p className="text-textMuted">No teaching has been placed yet. The next one arrives on Saturday.</p>
+                  <p className="text-textMuted">No drops have landed yet. Saturday is coming.</p>
                 </div>
               )}
             </div>
 
             {quickWins.length > 0 && (
               <div className="mt-12">
-                <h2 className="font-display text-3xl text-cream mb-6">Short Teachings for a Full House</h2>
+                <h2 className="font-display text-3xl text-cream mb-6">This month's Quick Wins</h2>
                 <div className="grid sm:grid-cols-2 gap-4">
                   {quickWins.slice(0, 4).map((d) => (
                     <Link key={d.id} to={`/drops/${d.id}`} className="panel p-5">
@@ -176,8 +167,8 @@ export default function Dashboard() {
             {badges && (
               <div className="mt-12" data-testid="badges-section">
                 <div className="flex items-baseline justify-between mb-6">
-                  <h2 className="font-display text-3xl text-cream">Marks of Keeping</h2>
-                  <span className="overline">{badges.earned_count} of {badges.total} kept</span>
+                  <h2 className="font-display text-3xl text-cream">Marks of the Steward</h2>
+                  <span className="overline">{badges.earned_count}/{badges.total} earned</span>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   {badges.badges.map((b) => {
@@ -206,11 +197,11 @@ export default function Dashboard() {
           <div className="space-y-6">
             {dominion && (
               <div className="panel p-6" data-testid="dominion-library">
-                <div className="overline mb-3">YOUR BOOKS</div>
+                <div className="overline mb-3">// THE DOMINION LIBRARY</div>
                 <div className="flex items-start gap-3 pb-4 border-b border-borderGold">
                   <BookMarked className="w-5 h-5 text-gold shrink-0 mt-1" />
                   <div className="flex-1">
-                    <div className="font-display text-lg text-cream">The House That Holds</div>
+                    <div className="font-display text-lg text-cream">Dominion Over Mammon</div>
                     <p className="text-textMuted text-xs mt-1">{dominion.book.note}</p>
                     {dominion.book.status === "available" ? (
                       <button data-testid="dominion-book-download" onClick={downloadBook} className="btn-ghost text-xs mt-3"><Download className="w-3 h-3"/> Download book</button>
@@ -236,8 +227,8 @@ export default function Dashboard() {
             )}
 
             <div className="panel p-6">
-              <div className="overline mb-3">PLACED NEXT</div>
-              {upcoming.length === 0 && <p className="text-textMuted text-sm">The next Saturday teaching has not been named yet.</p>}
+              <div className="overline mb-3">// COMING NEXT</div>
+              {upcoming.length === 0 && <p className="text-textMuted text-sm">Nothing on the schedule yet.</p>}
               <div className="space-y-3">
                 {upcoming.slice(0, 4).map((d) => (
                   <div key={d.id} data-testid={`upcoming-${d.id}`} className="border-l border-gold pl-4 py-1">
@@ -251,14 +242,14 @@ export default function Dashboard() {
 
             {locked.length > 0 && (
               <div className="panel p-6">
-                <div className="overline mb-3">SINGLE TEACHINGS</div>
+                <div className="overline mb-3">// A-LA-CARTE AVAILABLE</div>
                 <div className="space-y-4">
                   {locked.slice(0, 3).map((d) => (
                     <div key={d.id} className="flex gap-3">
                       <Lock className="w-4 h-4 text-gold shrink-0 mt-1" />
                       <div>
                         <Link to={`/drops/${d.id}`} className="font-display text-lg text-cream hover:text-gold">{d.title}</Link>
-                        <div className="text-xs font-mono text-textMuted">{fmt.money(d.alacarte_price_cents)} · yours to keep</div>
+                        <div className="text-xs font-mono text-textMuted">{fmt.money(d.alacarte_price_cents)} — single asset</div>
                       </div>
                     </div>
                   ))}
@@ -267,10 +258,10 @@ export default function Dashboard() {
             )}
 
             <div className="panel p-6">
-              <div className="overline mb-3">THE PRIVATE LIBRARY</div>
-              <h3 className="font-display text-2xl text-cream mb-2">The Royal Codes</h3>
-              <p className="text-textMuted text-sm mb-4">NOWCOMMAND is the room where Keepers practice the way in. The Royal Codes is the private library behind it, kept whole for the house, the standard, and the keeping.</p>
-              <a href="https://unlockroyalcodes.com" target="_blank" rel="noreferrer" className="btn-ghost text-xs">See the library →</a>
+              <div className="overline mb-3">// THE NEXT STEP</div>
+              <h3 className="font-display text-2xl text-cream mb-2">KingdomTitleDeed.com</h3>
+              <p className="text-textMuted text-sm mb-4">Once the codes activate, the Title Deed is the next territory. Read it slowly.</p>
+              <a href="https://KingdomTitleDeed.com" target="_blank" rel="noreferrer" className="btn-ghost text-xs">Visit →</a>
             </div>
           </div>
         </div>
