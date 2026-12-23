@@ -11,7 +11,7 @@ export default function Testimonials() {
   const [body, setBody] = useState(""); const [headline, setHeadline] = useState("");
   const [imageUrl, setImageUrl] = useState(""); const [uploading, setUploading] = useState(false);
   const fileRef = useRef(null);
-  useEffect(() => { api.get("/public/testimonials").then((r) => setItems(r.data.testimonials)); document.title = "NOWCOMMAND — Testimonies"; }, []);
+  useEffect(() => { api.get("/public/testimonials").then((r) => setItems(r.data.testimonials)); document.title = "Witnesses · NOWCOMMAND"; }, []);
   const onPickImage = async (e) => {
     const f = e.target.files?.[0]; if (!f) return;
     if (f.size > 8 * 1024 * 1024) { toast.error("Image must be under 8MB"); return; }
@@ -24,16 +24,16 @@ export default function Testimonials() {
   };
   const submit = async (e) => { e.preventDefault();
     if (!body.trim()) return;
-    try { await api.post("/testimonials", { headline, body, image_url: imageUrl }); toast.success("Submitted — Robin will review."); setBody(""); setHeadline(""); setImageUrl(""); }
+    try { await api.post("/testimonials", { headline, body, image_url: imageUrl }); toast.success("Received. Robin will read it before anything is published."); setBody(""); setHeadline(""); setImageUrl(""); }
     catch (e) { console.error("Testimonial submission failed", e); toast.error("Submit failed"); }
   };
   const fullUrl = (u) => (!u ? "" : u.startsWith("http") ? u : `${BACKEND_URL}${u}`);
   return (
     <div className="min-h-screen px-4 sm:px-6 lg:px-10 py-16">
       <div className="max-w-5xl mx-auto">
-        <div className="overline mb-3">// TESTIMONIES</div>
-        <h1 className="font-display text-4xl sm:text-5xl md:text-6xl text-cream leading-[1.05]">Wins from the realm.</h1>
-        <p className="text-textMuted mt-4 max-w-2xl">Words from members who've stepped into Kairos. New ones land every week.</p>
+        <div className="overline mb-3">WITNESSES</div>
+        <h1 className="font-display text-4xl sm:text-5xl md:text-6xl text-cream leading-[1.05]">Witness, in their own words.</h1>
+        <p className="text-textMuted mt-4 max-w-2xl leading-relaxed">A witness is one Keeper speaking plainly about their own house, collection, or work. It is never a promise about yours.</p>
 
         <div className="grid sm:grid-cols-2 gap-px bg-borderGold mt-12">
           {items.map((t) => (
@@ -53,29 +53,29 @@ export default function Testimonials() {
               </div>
             </article>
           ))}
-          {items.length === 0 && <div className="bg-void p-10 col-span-full text-textMuted">No testimonies yet — be the first to share yours below.</div>}
+          {items.length === 0 && <div className="bg-void p-10 col-span-full text-center"><div aria-hidden="true" className="text-3xl text-[#7E8B91] mb-3">⚜</div><p className="text-textMuted">No witness has been published yet. The room is new, and nothing here will be invented to fill this page.</p></div>}
         </div>
 
         {user?.tier === "full" || user?.tier === "foundational" || user?.role === "admin" ? (
           <form onSubmit={submit} className="mt-16 panel p-6 md:p-8" data-testid="testimony-form">
-            <div className="overline mb-2">// SHARE YOUR WIN</div>
-            <h3 className="font-display text-3xl text-cream">Tell us what shifted.</h3>
-            <p className="text-textMuted mt-2">Robin reviews submissions before publishing. With your permission, your testimony may appear on this page and on Robin's socials.</p>
-            <input data-testid="testimony-headline" value={headline} onChange={(e) => setHeadline(e.target.value)} placeholder="Headline (optional, e.g. 'My first month back in Kairos')" className="mt-5"/>
-            <textarea data-testid="testimony-body" rows={5} value={body} onChange={(e) => setBody(e.target.value)} placeholder="What changed since you stepped into NOWCOMMAND?" className="mt-3"/>
+            <div className="overline mb-2">OFFER YOUR WITNESS</div>
+            <h3 className="font-display text-3xl text-cream">Say only what is true.</h3>
+            <p className="text-textMuted mt-2">Robin reads every submission and publishes nothing without your plain consent. Your words will not be turned into a promise for anyone else.</p>
+            <input data-testid="testimony-headline" value={headline} onChange={(e) => setHeadline(e.target.value)} placeholder="A plain headline, if you wish" className="mt-5"/>
+            <textarea data-testid="testimony-body" rows={5} value={body} onChange={(e) => setBody(e.target.value)} placeholder="What changed in the way in, stated plainly?" className="mt-3"/>
             <div className="mt-3 flex items-center gap-3 flex-wrap">
               <input ref={fileRef} type="file" accept="image/*" onChange={onPickImage} className="hidden" data-testid="testimony-image-input" />
               <button type="button" onClick={() => fileRef.current?.click()} className="btn-ghost text-xs" data-testid="testimony-image-btn">
-                <ImagePlus className="w-4 h-4"/> {uploading ? "Uploading…" : imageUrl ? "Change image" : "Attach a win screenshot (optional)"}
+                <ImagePlus className="w-4 h-4"/> {uploading ? "Uploading…" : imageUrl ? "Change image" : "Attach an image, if you wish"}
               </button>
               {imageUrl && <img src={fullUrl(imageUrl)} alt="" className="w-16 h-16 object-cover border border-borderGold"/>}
               {imageUrl && <button type="button" onClick={() => setImageUrl("")} className="overline text-ruby">Remove</button>}
             </div>
-            <button data-testid="testimony-submit" type="submit" className="btn-gold mt-4"><Send className="w-4 h-4"/>Submit testimony</button>
+            <button data-testid="testimony-submit" type="submit" className="btn-gold mt-4"><Send className="w-4 h-4"/>Offer your witness</button>
           </form>
         ) : (
           <div className="mt-16 panel p-8 text-center">
-            <Link to="/pricing" className="btn-gold">Cross the threshold to share your story</Link>
+            <Link to="/pricing" className="btn-gold">See the room and the price</Link>
           </div>
         )}
       </div>

@@ -22,9 +22,9 @@ export function DMInbox() {
   return (
     <div className="min-h-screen px-4 sm:px-6 lg:px-10 py-12">
       <div className="max-w-2xl mx-auto">
-        <div className="overline mb-3">// MESSAGES</div>
-        <h1 className="font-display text-4xl sm:text-5xl text-cream">Direct messages</h1>
-        <p className="text-textMuted mt-2 text-sm">Private conversations between members.</p>
+        <div className="overline mb-3">PRIVATE MESSAGES</div>
+        <h1 className="font-display text-4xl sm:text-5xl text-cream">Speak plainly, in private.</h1>
+        <p className="text-textMuted mt-2 text-sm">Private words between Keepers. Nothing here is listed in public.</p>
         <div className="mt-10 space-y-2">
           {threads.map((t) => (
             <Link key={t.key} to={`/dm/${t.other?.id}`} data-testid={`thread-${t.other?.id}`} className="block panel p-4 hover:border-borderGoldHi">
@@ -43,7 +43,7 @@ export function DMInbox() {
               </div>
             </Link>
           ))}
-          {threads.length === 0 && <p className="text-textMuted">No conversations yet. Visit a member's profile to start one.</p>}
+          {threads.length === 0 && <p className="text-textMuted">No conversations yet. Visit a Keeper in the room to begin one.</p>}
         </div>
       </div>
     </div>
@@ -80,7 +80,7 @@ export function DMThread() {
           </div>
           <div>
             <div className="text-cream font-medium">{data.other?.name}</div>
-            <div className="overline">{data.other?.role === "admin" ? "ROBIN ANGEL" : data.other?.tier?.toUpperCase()}</div>
+            <div className="overline">{data.other?.role === "admin" ? "ROBIN ANGEL" : data.other?.tier === "full" ? "FULL SEAT" : data.other?.tier === "foundational" ? "QUIETER SEAT" : "KEEPER"}</div>
           </div>
         </div>
         <div className="flex-1 space-y-3 overflow-y-auto pb-4">
@@ -96,11 +96,11 @@ export function DMThread() {
             );
           })}
           <div ref={endRef}/>
-          {data.messages.length === 0 && <p className="text-textMuted text-center text-sm">Say hi.</p>}
+          {data.messages.length === 0 && <p className="text-textMuted text-center text-sm">Begin plainly.</p>}
         </div>
         <form onSubmit={send} className="panel p-3 sticky bottom-4 bg-void">
           <div className="flex gap-2">
-            <input data-testid="dm-input" value={body} onChange={(e) => setBody(e.target.value)} placeholder="Type a message…" className="flex-1"/>
+            <input data-testid="dm-input" value={body} onChange={(e) => setBody(e.target.value)} placeholder="Write plainly…" className="flex-1"/>
             <button data-testid="dm-send" type="submit" className="btn-gold !py-2 !px-4"><Send className="w-4 h-4"/></button>
           </div>
         </form>

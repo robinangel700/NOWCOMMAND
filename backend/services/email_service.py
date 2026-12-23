@@ -84,7 +84,7 @@ def wrap_html(title: str, body_html: str, cta_url: Optional[str] = None, cta_lab
         <div style="font-size:16px;line-height:1.7;color:#46554C">{body_html}</div>
         {cta}
         <hr style="border:none;border-top:1px solid #D4AF37;margin:48px 0 24px 0"/>
-        <div style="font-size:12px;color:#68766C">Cast out Mammon. Rule over the Increase. Operate in Divine Timing.</div>
+        <div style="font-size:12px;color:#68766C">What you carry must be received. The way in, designed.</div>
       </div>
     </body></html>
     """

@@ -11,15 +11,13 @@ export default function About() {
   return (
     <div className="min-h-screen px-6 lg:px-10 py-24">
       <div className="max-w-3xl mx-auto">
-        <div className="overline mb-4">// MANIFESTO</div>
-        <h1 className="font-display text-5xl md:text-7xl text-cream leading-none">The NOWCOMMAND Manifesto.</h1>
-        <pre className="whitespace-pre-wrap font-display text-2xl md:text-3xl text-cream/90 leading-snug mt-12">{m || `We do not chase money. We assign it.
+        <div className="overline mb-4">THE MANIFESTO</div>
+        <h1 className="font-display text-5xl md:text-7xl text-cream leading-none">What you carry must be received.</h1>
+        <pre className="whitespace-pre-wrap font-display text-2xl md:text-3xl text-cream/90 leading-snug mt-12">{m || `The way in was never designed. Here, we design it.
 
-We do not negotiate with delay. We evict it.
+The Collector learns stewardship. The Steward builds a house that stands. The Worldbuilder makes a path worthy of the work.
 
-We do not wait for the right time. We carry it.
-
-We rule over the increase. We operate in Kairos. We rest as sovereigns.
+The right people know how to enter. The standard holds when you are not in the room.
 
 — Robin Angel`}</pre>
       </div>

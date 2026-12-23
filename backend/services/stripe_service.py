@@ -66,11 +66,11 @@ def plan_to_price_data(plan: str, pricing: dict) -> Tuple[int, str, str]:
     checkouts. current_full = pricing['full_monthly_cents'].
     """
     if plan == "full_monthly":
-        return int(pricing["full_monthly_cents"]), "month", "NOWCOMMAND Sovereign Membership"
+        return int(pricing["full_monthly_cents"]), "month", "NOWCOMMAND Keeper Monthly"
     if plan == "full_annual":
-        return int(pricing["full_annual_cents"]), "year", "NOWCOMMAND Sovereign Annual"
+        return int(pricing["full_annual_cents"]), "year", "NOWCOMMAND Keeper Annual"
     if plan == "foundational_monthly":
-        return int(pricing["foundational_monthly_cents"]), "month", "NOWCOMMAND Foundational"
+        return int(pricing["foundational_monthly_cents"]), "month", "NOWCOMMAND Quieter Tier"
     raise ValueError(f"Unknown plan {plan}")
 
 

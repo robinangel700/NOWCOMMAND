@@ -41,40 +41,40 @@ def load_overrides(items):
 
 def _onboarding(ctx: Dict) -> Tuple[str, str]:
     fe = ctx.get("frontend", "")
-    name = (ctx.get("name") or "Sovereign").split(" ")[0]
+    name = (ctx.get("name") or "Keeper").split(" ")[0]
     return (
-        "Welcome to NOWCOMMAND — your Activation Codes are inside",
+        "Welcome to NOWCOMMAND. Your books are inside.",
         wrap_html(
-            f"You crossed the threshold, {name}.",
-            "<p>Your seat in NOWCOMMAND is active. <strong>The Mammon Breaker Activation Codes</strong> is attached to this email and also waiting in your dashboard.</p>"
-            "<p><strong>What to do in the next 24 hours:</strong></p>"
+            f"Welcome to the room, {name}.",
+            "<p>Your seat in NOWCOMMAND is active. <strong>The Way In</strong> and <strong>The House That Holds</strong> are waiting in your dashboard.</p>"
+            "<p><strong>Your first steps, in order:</strong></p>"
             "<ol style='line-height:1.9'>"
-            "<li>Download and read the Activation Codes once tonight.</li>"
-            "<li>Open the Community Vault and read the One Page Manifesto.</li>"
-            "<li>Set your profile (avatar, bio) so the community knows who just walked in.</li>"
-            "<li>Post one sentence in the Weekly Biggest Win thread — even &lsquo;I showed up&rsquo; counts.</li>"
-            "<li>Saturday's drop is already scheduled. Watch the dashboard.</li>"
+            "<li>Choose your road. Collector-Patron, Kingdom Steward, or Aesthete Worldbuilder.</li>"
+            "<li>Read the manifesto. It is short, and it governs the room.</li>"
+            "<li>Download your two books and read the first teaching on your road.</li>"
+            "<li>Write one private note. Name the situation as it truly is.</li>"
+            "<li>On Saturday, the next teaching will be placed in the room.</li>"
             "</ol>"
-            "<p style='margin-top:24px'>You are not subscribing. You are crossing a threshold.</p>",
+            "<p style='margin-top:24px'>What you carry must be received. Here, we design the way in.</p>",
             cta_url=f"{fe}/dashboard?wizard=1",
-            cta_label="Begin the 60-second setup",
+            cta_label="Begin with your road",
         ),
     )
 
 
 def _winback(ctx: Dict) -> Tuple[str, str]:
     fe = ctx.get("frontend", "")
-    topic = ctx.get("topic", "your dominion work")
+    topic = ctx.get("topic", "the matter you were keeping")
     return (
-        "I noticed you stepped away — a 2-minute shortcut",
+        "The room is still here",
         wrap_html(
-            "I noticed you stepped away",
-            f"<p>I saw you were working on <strong>{topic}</strong> recently.</p>"
-            "<p>Here is a 2-minute shortcut to break the next bottleneck: come back, open the dashboard, "
-            "and write one sentence in the Weekly Win thread. That single act re-anchors the codes.</p>"
-            "<p>Don't let Chronos eat your momentum. Kairos is still holding the door.</p>",
+            "The room is still here",
+            f"<p>You were last with us around <strong>{topic}</strong>.</p>"
+            "<p>No pressure is coming with this note. When you return, open your road, read one teaching, "
+            "and write one honest sentence in your private margin. That is enough for one day.</p>"
+            "<p>The standard has not moved. Neither has your seat.</p>",
             cta_url=f"{fe}/dashboard",
-            cta_label="Re-enter NOWCOMMAND",
+            cta_label="Return to your road",
         ),
     )
 
@@ -82,13 +82,13 @@ def _winback(ctx: Dict) -> Tuple[str, str]:
 def _payment_failed(ctx: Dict) -> Tuple[str, str]:
     fe = ctx.get("frontend", "")
     return (
-        "Payment hiccup — NOWCOMMAND auto-retry scheduled",
+        "Your NOWCOMMAND payment did not go through",
         wrap_html(
-            "A small detour, no breach.",
-            "<p>Your last NOWCOMMAND payment didn't go through. Stripe will retry automatically over the next several days.</p>"
-            "<p>One click below updates your card in 10 seconds. Your seat is safe.</p>",
-            cta_url=f"{fe}/billing",
-            cta_label="Update card",
+            "A plain note about your payment",
+            "<p>Your last NOWCOMMAND payment did not go through. Stripe will retry it over the next several days.</p>"
+            "<p>If your card has changed, you can update it in one place. Your seat is held while Stripe retries.</p>",
+            cta_url=f"{fe}/stewardship",
+            cta_label="Update your card",
         ),
     )
 
@@ -96,13 +96,13 @@ def _payment_failed(ctx: Dict) -> Tuple[str, str]:
 def _invoice_upcoming(ctx: Dict) -> Tuple[str, str]:
     fe = ctx.get("frontend", "")
     return (
-        "NOWCOMMAND renewal preview",
+        "Your NOWCOMMAND seat renews soon",
         wrap_html(
-            "Your seat is renewing",
-            "<p>Your NOWCOMMAND membership will renew shortly. If your card has changed or expires soon, one click below updates it.</p>"
-            "<p>No action needed if everything's current.</p>",
-            cta_url=f"{fe}/billing",
-            cta_label="Manage Billing",
+            "Your seat renews soon",
+            "<p>Your NOWCOMMAND membership will renew shortly at the price you chose. If your card has changed, you can update it now.</p>"
+            "<p>If everything is current, nothing is asked of you.</p>",
+            cta_url=f"{fe}/stewardship",
+            cta_label="Review your seat",
         ),
     )
 
@@ -110,13 +110,13 @@ def _invoice_upcoming(ctx: Dict) -> Tuple[str, str]:
 def _reengagement_step2(ctx: Dict) -> Tuple[str, str]:
     fe = ctx.get("frontend", "")
     return (
-        "Re-engage with NOWCOMMAND — your seat is still waiting",
+        "Your road is where you left it",
         wrap_html(
-            "Your membership is waiting",
-            "<p>You’ve been away, but your seat is still active. Now is a strong moment to return before the next signal fades.</p>"
-            "<p>Open the dashboard and refresh the momentum with one small action.</p>",
+            "Your road is where you left it",
+            "<p>Your seat is active and your teachings are in their order. Return to one teaching, take its honest test, and write what the record shows.</p>"
+            "<p>One exact move is enough.</p>",
             cta_url=f"{fe}/dashboard",
-            cta_label="Return to the dashboard",
+            cta_label="Open your dashboard",
         ),
     )
 
@@ -124,13 +124,13 @@ def _reengagement_step2(ctx: Dict) -> Tuple[str, str]:
 def _reengagement_step3(ctx: Dict) -> Tuple[str, str]:
     fe = ctx.get("frontend", "")
     return (
-        "Final re-engagement — your NOWCOMMAND seat is still on hold",
+        "A last quiet note from NOWCOMMAND",
         wrap_html(
-            "This is the last nudge",
-            "<p>Your membership remains available, but the window is narrowing. One small re-entry now keeps the codes alive.</p>"
-            "<p>Open the dashboard to continue where you left off.</p>",
+            "A last quiet note",
+            "<p>Your seat remains open. This is the last note of this kind, because a Keeper is not chased.</p>"
+            "<p>When the season turns, your road will be where you left it.</p>",
             cta_url=f"{fe}/dashboard",
-            cta_label="Re-enter NOWCOMMAND",
+            cta_label="Return when you are ready",
         ),
     )
 
@@ -138,13 +138,13 @@ def _reengagement_step3(ctx: Dict) -> Tuple[str, str]:
 def _payment_succeeded(ctx: Dict) -> Tuple[str, str]:
     fe = ctx.get("frontend", "")
     return (
-        "NOWCOMMAND renewal complete",
+        "Your NOWCOMMAND seat is renewed",
         wrap_html(
-            "Your seat is secure.",
-            "<p>Your payment went through successfully. The membership continues without interruption.</p>"
-            "<p>If you want to update your card or review your plan, use the billing page below.</p>",
-            cta_url=f"{fe}/billing",
-            cta_label="Manage Billing",
+            "Your seat is renewed",
+            "<p>Your payment went through and your membership continues without interruption.</p>"
+            "<p>Your card and your plan can be reviewed at any time from your stewardship page.</p>",
+            cta_url=f"{fe}/stewardship",
+            cta_label="Review your seat",
         ),
     )
 
@@ -152,12 +152,12 @@ def _payment_succeeded(ctx: Dict) -> Tuple[str, str]:
 def _subscription_paused(ctx: Dict) -> Tuple[str, str]:
     fe = ctx.get("frontend", "")
     return (
-        "NOWCOMMAND membership paused",
+        "Your NOWCOMMAND seat is paused",
         wrap_html(
-            "Your membership is paused",
-            "<p>Your NOWCOMMAND subscription has been paused. You can resume access at any time from your billing page.</p>",
-            cta_url=f"{fe}/billing",
-            cta_label="Resume membership",
+            "Your seat is paused",
+            "<p>Billing has stopped and your seat is held. Resume when the season turns. Nothing else is asked of you.</p>",
+            cta_url=f"{fe}/stewardship",
+            cta_label="Resume your seat",
         ),
     )
 
@@ -165,60 +165,59 @@ def _subscription_paused(ctx: Dict) -> Tuple[str, str]:
 def _subscription_resumed(ctx: Dict) -> Tuple[str, str]:
     fe = ctx.get("frontend", "")
     return (
-        "NOWCOMMAND membership resumed",
+        "Your NOWCOMMAND seat is active again",
         wrap_html(
-            "Your membership is active again.",
-            "<p>Your NOWCOMMAND subscription has resumed and the codes are waiting for you inside the dashboard.</p>"
-            "<p>Open the dashboard to continue where you left off.</p>",
+            "Welcome back to the room",
+            "<p>Your membership has resumed. Your road, your notes, and the Saturday teachings are where you left them.</p>",
             cta_url=f"{fe}/dashboard",
-            cta_label="Open Dashboard",
+            cta_label="Open your dashboard",
         ),
     )
 
 
 def _drop_published(ctx: Dict) -> Tuple[str, str]:
     fe = ctx.get("frontend", "")
-    title = ctx.get("title", "A new transmission")
-    preview = ctx.get("preview", "A new transmission just landed in your NOWCOMMAND dashboard.")
+    title = ctx.get("title", "A new teaching")
+    preview = ctx.get("preview", "A new Saturday teaching has been placed in the room.")
     return (
-        f"NEW DROP: {title}",
+        f"Saturday teaching: {title}",
         wrap_html(
             title,
-            f"<p>{preview}</p>",
-            cta_url=f"{fe}/dashboard",
-            cta_label="Open Dashboard",
+            f"<p>{preview}</p><p>Read it slowly. Take the one exact move. Let the honest test tell the truth.</p>",
+            cta_url=f"{fe}/drops",
+            cta_label="Read the teaching",
         ),
     )
 
 
 def _article_published(ctx: Dict) -> Tuple[str, str]:
     fe = ctx.get("frontend", "")
-    title = ctx.get("title", "New article")
+    title = ctx.get("title", "A new essay")
     excerpt = ctx.get("excerpt", "")
     slug = ctx.get("slug", "")
     vault = ctx.get("vault", False)
     return (
-        ("VAULT: " if vault else "") + title,
+        ("From the library: " if vault else "") + title,
         wrap_html(
             title,
             f"<p>{excerpt}</p>",
             cta_url=f"{fe}/{'vault' if vault else 'blog'}/{slug}",
-            cta_label="Read now",
+            cta_label="Read it",
         ),
     )
 
 
 def _vault_teaser(ctx: Dict) -> Tuple[str, str]:
     fe = ctx.get("frontend", "")
-    title = ctx.get("title", "A new vault transmission")
+    title = ctx.get("title", "A new library piece")
     return (
-        f"VAULT TEASER: {title}",
+        f"Placed in the library: {title}",
         wrap_html(
-            "A vault piece just dropped",
-            f"<p>A new members-only article landed in the Vault: <strong>{title}</strong>.</p>"
-            "<p>Vault entries are reserved for sovereigns. The free blog gives you the doorway. The Vault gives you the territory.</p>",
+            "A new piece in the library",
+            f"<p><strong>{title}</strong> has been placed in the members' library.</p>"
+            "<p>The Tuesday letter is the public path. The library belongs to the room, where Keepers read at depth and in private.</p>",
             cta_url=f"{fe}/pricing",
-            cta_label="Claim a seat to read",
+            cta_label="See the room and the price",
         ),
     )
 
@@ -227,49 +226,46 @@ def _monthly_summary(ctx: Dict) -> Tuple[str, str]:
     fe = ctx.get("frontend", "")
     matters = "".join(f"<li>{m}</li>" for m in ctx.get("matters", []))
     ignore = "".join(f"<li>{i}</li>" for i in ctx.get("ignore", []))
+    h3 = "color:#14231B;font-family:Felipa,Georgia,serif;border-bottom:1px solid #D4AF37;padding-bottom:6px"
     return (
-        "NOWCOMMAND — Executive Summary",
+        "NOWCOMMAND. The monthly Keeping Letter",
         wrap_html(
-            "Monthly Executive Summary",
-            f"<h3 style='color:#14231B;font-family:Felipa,Georgia,serif;border-bottom:1px solid #D4AF37;padding-bottom:6px'>What matters right now</h3><ul>{matters}</ul>"
-            f"<h3 style='color:#14231B;font-family:Felipa,Georgia,serif;border-bottom:1px solid #D4AF37;padding-bottom:6px'>What to ignore</h3><ul>{ignore}</ul>"
-            f"<h3 style='color:#14231B;font-family:Felipa,Georgia,serif;border-bottom:1px solid #D4AF37;padding-bottom:6px'>The one resource you need</h3>"
+            "The Keeping Letter",
+            f"<h3 style='{h3}'>What matters this month</h3><ul>{matters}</ul>"
+            f"<h3 style='{h3}'>What to leave alone</h3><ul>{ignore}</ul>"
+            f"<h3 style='{h3}'>One resource worth keeping</h3>"
             f"<p>{ctx.get('one_resource','')}</p>",
             cta_url=f"{fe}/dashboard",
-            cta_label="Open Dashboard",
+            cta_label="Open your dashboard",
         ),
     )
 
 
 def _waitlist(ctx: Dict) -> Tuple[str, str]:
     return (
-        "You're on the NOWCOMMAND waitlist",
+        "You are on the NOWCOMMAND waitlist",
         wrap_html(
-            "You're on the list",
-            "<p>The vault holds 300 seats. When one opens, you'll be the first to know.</p>"
-            "<p>Hold your posture. The codes are still moving.</p>",
+            "Your name is on the list",
+            "<p>The room holds three hundred seats so it can stay private and exact. When a seat opens, you will be written to plainly, with the price and the terms.</p>"
+            "<p>Until then, the Tuesday letter will keep arriving.</p>",
         ),
     )
 
 
 def _lead_optin(ctx: Dict) -> Tuple[str, str]:
     fe = ctx.get("frontend", "")
-    fb = ctx.get("fb_group", "https://www.facebook.com/groups/authorityovermammonandchronos")
     return (
-        "Welcome to the NOWCOMMAND list — your first transmission",
+        "Welcome to the Tuesday letter",
         wrap_html(
-            "Welcome to the list",
-            "<p>You just put your name on the wall. Here's what happens next, in order:</p>"
-            "<p><strong>1.</strong> Every Tuesday I send one short, sharp piece on money, time & divine timing. Read it. Apply one line. Watch what shifts.</p>"
-            f"<p><strong>2.</strong> Join the free Facebook group — that's where the daily heat is. Daily transmissions, real-time wins, and stewards in motion: "
-            f"<a href='{fb}' style='color:#D4AF37'>Authority Over Mammon &amp; Chronos →</a></p>"
-            "<p><strong>3.</strong> When you're ready to actually <em>operate</em> from these codes (not just consume them), the membership is the door. Founder pricing closes when the seats fill — and they will.</p>"
-            "<blockquote style='border-left:3px solid #D4AF37;padding-left:16px;color:#A39F98;margin:24px 0'>"
-            "The Tuesday transmission is the <em>doorway</em>. The Facebook group is the <em>street outside</em>. The membership is the <em>house</em>. "
-            "If you've been circling money breakthrough for years and watching others walk in — the difference isn't intelligence. It's enrollment.</blockquote>"
-            "<p>Read the next email when it lands. Join the group tonight. Decide on the house when Kairos says so.</p>",
+            "Welcome to the Tuesday letter",
+            "<p>Each Tuesday you will receive one plain teaching for the Keeper who carries something consequential.</p>"
+            "<p>Three roads meet in NOWCOMMAND. The Collector-Patron must hand on stewardship, not only assets. "
+            "The Kingdom Steward must build a house whose standard holds in their absence. "
+            "The Aesthete Worldbuilder must give the right people a path to enter the work without shrinking it.</p>"
+            "<p>Read the letter each week. Take the one exact move. Let the honest test tell the truth. "
+            "When you want the room itself, the price and the terms are stated plainly, and no one will chase you.</p>",
             cta_url=f"{fe}/pricing",
-            cta_label="See the membership",
+            cta_label="See the room and the price",
         ),
     )
 
@@ -277,28 +273,29 @@ def _lead_optin(ctx: Dict) -> Tuple[str, str]:
 def _affiliate_payout(ctx: Dict) -> Tuple[str, str]:
     fe = ctx.get("frontend", "")
     amount = ctx.get("amount", "$22.00")
-    referred = ctx.get("referred", "a new sovereign")
+    referred = ctx.get("referred", "A Keeper you brought")
     return (
-        "Affiliate credit — you just earned " + amount,
+        "A Keeper you brought has taken a seat",
         wrap_html(
-            "A new sovereign came through you",
-            f"<p>{referred} just crossed the threshold using your link. You earned <strong>{amount}</strong> — 50% share, credited to your account.</p>",
-            cta_url=f"{fe}/affiliate",
-            cta_label="See your affiliate dashboard",
+            "A Keeper you brought has taken a seat",
+            f"<p>{referred} entered NOWCOMMAND through your link. <strong>{amount}</strong> has been credited to you, half of their payment, under the published terms.</p>"
+            "<p>Thank them plainly. Then let them keep in quiet.</p>",
+            cta_url=f"{fe}/stewardship",
+            cta_label="See your stewardship page",
         ),
     )
 
 
 def _alacarte_purchased(ctx: Dict) -> Tuple[str, str]:
     fe = ctx.get("frontend", "")
-    title = ctx.get("title", "Your asset")
+    title = ctx.get("title", "Your teaching")
     return (
-        f"Unlocked: {title}",
+        f"Yours to keep: {title}",
         wrap_html(
-            f"You unlocked {title}",
-            "<p>The asset is now in your dashboard. Open it whenever you're ready.</p>",
+            title,
+            "<p>This teaching is now in your dashboard, yours to return to. Read it slowly and take its honest test.</p>",
             cta_url=f"{fe}/dashboard",
-            cta_label="Open it",
+            cta_label="Open your dashboard",
         ),
     )
 
@@ -308,11 +305,11 @@ def _cancel_confirmation(ctx: Dict) -> Tuple[str, str]:
     return (
         "Your NOWCOMMAND seat has been released",
         wrap_html(
-            "You stepped out of the realm",
-            "<p>Your subscription is canceled. Your notes, bookmarks, downloads, and community access have been removed per the terms you agreed to.</p>"
-            "<p>The door isn't locked. If the season ever changes, the threshold is still where you left it.</p>",
+            "Your seat has been released",
+            "<p>Your membership is canceled and billing has stopped. Your private notes, bookmarks, and room access have been removed as the terms state.</p>"
+            "<p>Thank you for the season you kept with us. If a later season brings you back, the price and terms will be stated plainly, as they were this time.</p>",
             cta_url=f"{fe}/pricing",
-            cta_label="If you return",
+            cta_label="See the room",
         ),
     )
 
@@ -325,7 +322,7 @@ TEMPLATES: Dict[str, Dict] = {
         "variables": ["name", "frontend"],
     },
     "winback": {
-        "label": "Win-back (14 days inactive)",
+        "label": "Quiet return note (14 days away)",
         "trigger": "Sent by scheduler when a member hasn't logged in for 14+ days (max once per 7 days).",
         "fn": _winback,
         "variables": ["topic", "frontend"],
@@ -379,7 +376,7 @@ TEMPLATES: Dict[str, Dict] = {
         "variables": ["frontend"],
     },
     "drop_published": {
-        "label": "New drop landed",
+        "label": "Saturday teaching placed",
         "trigger": "Sent to every active member when a drop is auto-published by the scheduler.",
         "fn": _drop_published,
         "variables": ["title", "preview", "frontend"],
@@ -391,13 +388,13 @@ TEMPLATES: Dict[str, Dict] = {
         "variables": ["title", "excerpt", "slug", "vault", "frontend"],
     },
     "vault_teaser": {
-        "label": "Vault teaser (to leads)",
+        "label": "Library notice (to Tuesday readers)",
         "trigger": "Optional broadcast to free leads when a vault article publishes.",
         "fn": _vault_teaser,
         "variables": ["title", "frontend"],
     },
     "monthly_summary": {
-        "label": "Monthly executive summary",
+        "label": "Monthly Keeping Letter",
         "trigger": "Sent when admin presses 'Send to all members' in the Summary tab.",
         "fn": _monthly_summary,
         "variables": ["matters", "ignore", "one_resource", "frontend"],
@@ -415,13 +412,13 @@ TEMPLATES: Dict[str, Dict] = {
         "variables": ["frontend"],
     },
     "affiliate_payout": {
-        "label": "Affiliate payout credited",
+        "label": "Keeper you brought, credited",
         "trigger": "Sent to the affiliate when a referral converts.",
         "fn": _affiliate_payout,
         "variables": ["amount", "referred", "frontend"],
     },
     "alacarte_purchased": {
-        "label": "A-la-carte unlocked",
+        "label": "Single teaching, yours to keep",
         "trigger": "Sent when a one-time asset purchase completes.",
         "fn": _alacarte_purchased,
         "variables": ["title", "frontend"],

@@ -1,4 +1,4 @@
-"""Background scheduler -- publishes scheduled drops & articles, win-back, weekly win thread."""
+"""Background scheduler: Saturday teachings, essays, quiet return notes, and the weekly room thread."""
 import asyncio
 import logging
 from datetime import datetime, timezone, timedelta
@@ -42,11 +42,11 @@ async def _publish_due_drops():
             import email_templates as et
             subj, html = et.render("drop_published", {
                 "title": d["title"],
-                "preview": d.get("insight_preview") or "A new transmission just landed.",
+                "preview": d.get("insight_preview") or "A new Saturday teaching has been placed in the room.",
                 "frontend": os.environ.get("FRONTEND_BASE_URL", ""),
             })
         except Exception:
-            subj, html = f"NEW DROP: {d['title']}", wrap_html(d["title"], "A new transmission landed.")
+            subj, html = f"Saturday teaching: {d['title']}", wrap_html(d["title"], "A new Saturday teaching has been placed in the room.")
         async for u in db.users.find({"tier": {"$in": ["full", "foundational"]}}):
             if d.get("foundational") is False and u.get("tier") == "foundational":
                 continue
@@ -103,7 +103,7 @@ async def _winback_inactive():
             })
             continue
 
-        topic = "your dominion work"
+        topic = "what you keep"
         recent_note = await db.notes.find_one({"user_id": u["id"]}, sort=[("updated_at", -1)])
         if recent_note:
             d = await db.drops.find_one({"id": recent_note.get("drop_id")})
@@ -137,7 +137,7 @@ async def _winback_inactive():
             import email_templates as et
             subj, html = et.render(template_key, {"topic": topic, "frontend": os.environ.get("FRONTEND_BASE_URL", "")})
         except Exception:
-            fallback_title = "I noticed you stepped away" if template_key == "winback" else "Your seat is still waiting"
+            fallback_title = "The room is still here" if template_key == "winback" else "Your road is where you left it"
             subj, html = fallback_title, wrap_html(fallback_title, f"<p>You were on {topic}.</p>")
 
         await send_email(u["email"], subj, html, kind=kind)
@@ -159,9 +159,9 @@ async def _ensure_weekly_win_thread():
     import uuid
     post_id = str(uuid.uuid4())
     body = (
-        f"Weekly Biggest Win Thread — {now.strftime('%B %d, %Y')}\n\n"
-        "What is the biggest win the codes produced for you this week? "
-        "Even a small shift counts — momentum compounds. Drop it below."
+        f"What Held This Week — {now.strftime('%B %d, %Y')}\n\n"
+        "What held this week, in the house, the collection, or the work? "
+        "Name it plainly. One true sentence is enough, and the record will teach the room."
     )
     await db.posts.insert_one({
         "id": post_id,
@@ -202,7 +202,7 @@ async def _send_summary(s: dict):
             "frontend": os.environ.get("FRONTEND_BASE_URL", ""),
         })
     except Exception:
-        subj, html = "Monthly summary", wrap_html("Summary", "<p>See dashboard.</p>")
+        subj, html = "NOWCOMMAND. The monthly Keeping Letter", wrap_html("The Keeping Letter", "<p>Your Keeping Letter is in your dashboard.</p>")
     async for u in db.users.find({"tier": {"$in": ["full", "foundational"]}}):
         await send_email(u["email"], subj, html, kind="monthly_summary")
 

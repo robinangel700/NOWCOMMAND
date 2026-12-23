@@ -13,12 +13,12 @@ export default function Shell({ children }) {
   const isMember = user?.tier === "full" || user?.tier === "foundational" || isAdmin;
 
   const memberLinks = [
-    { to: "/dashboard", label: "Dashboard", icon: Compass },
-    { to: "/drops", label: "Drops", icon: Sparkles },
-    { to: "/vault", label: "Vault", icon: BookOpen },
-    { to: "/community", label: "Community", icon: Users },
+    { to: "/dashboard", label: "Your Road", icon: Compass },
+    { to: "/drops", label: "Teachings", icon: Sparkles },
+    { to: "/vault", label: "Library", icon: BookOpen },
+    { to: "/community", label: "The Room", icon: Users },
     { to: "/dm", label: "Messages", icon: MessageCircle },
-    { to: "/notes", label: "Notes", icon: BookOpen },
+    { to: "/notes", label: "Your Margin", icon: BookOpen },
     { to: "/stewardship", label: "Stewardship", icon: Crown },
     { to: "/profile", label: "Profile", icon: Compass },
   ];
@@ -32,7 +32,7 @@ export default function Shell({ children }) {
           <Link to="/" data-testid="brand-link" className="flex items-center gap-3 group">
             <span aria-hidden="true" className="text-[22px] leading-none text-[#7E8B91] drop-shadow-[0_1px_0_rgba(255,255,255,0.9)]">⚜</span>
             <span className="font-display text-2xl tracking-tight text-cream group-hover:text-gold transition-colors">NOWCOMMAND</span>
-            <span className="hidden md:inline overline text-[10px] tracking-[0.4em] ml-2">// ROBIN ANGEL</span>
+            <span className="hidden md:inline overline text-[10px] tracking-[0.4em] ml-2">ROBIN ANGEL</span>
           </Link>
 
           <div className="hidden md:flex items-center gap-1">
@@ -60,12 +60,12 @@ export default function Shell({ children }) {
               </>
             ) : (
               <>
-                <Link to="/blog" data-testid="nav-blog" className="px-4 py-2 text-xs tracking-[0.2em] uppercase font-mono text-textMuted hover:text-cream">Blog</Link>
-                <Link to="/testimonials" data-testid="nav-testimonies" className="px-4 py-2 text-xs tracking-[0.2em] uppercase font-mono text-textMuted hover:text-cream">Testimonies</Link>
+                <Link to="/blog" data-testid="nav-blog" className="px-4 py-2 text-xs tracking-[0.2em] uppercase font-mono text-textMuted hover:text-cream">Essays</Link>
+                <Link to="/testimonials" data-testid="nav-testimonies" className="px-4 py-2 text-xs tracking-[0.2em] uppercase font-mono text-textMuted hover:text-cream">Witnesses</Link>
                 <Link to="/about" data-testid="nav-about" className="px-4 py-2 text-xs tracking-[0.2em] uppercase font-mono text-textMuted hover:text-cream">Manifesto</Link>
-                <Link to="/pricing" data-testid="nav-pricing" className="px-4 py-2 text-xs tracking-[0.2em] uppercase font-mono text-textMuted hover:text-cream">Pricing</Link>
+                <Link to="/pricing" data-testid="nav-pricing" className="px-4 py-2 text-xs tracking-[0.2em] uppercase font-mono text-textMuted hover:text-cream">The Price</Link>
                 <Link to="/login" data-testid="nav-login" className="px-4 py-2 text-xs tracking-[0.2em] uppercase font-mono text-textMuted hover:text-cream">Sign in</Link>
-                <Link to="/pricing" data-testid="nav-cta" className="btn-gold ml-2 text-xs py-2.5 px-5">Claim a seat</Link>
+                <Link to="/pricing" data-testid="nav-cta" className="btn-gold ml-2 text-xs py-2.5 px-5">Enter the room</Link>
               </>
             )}
           </div>
@@ -85,9 +85,9 @@ export default function Shell({ children }) {
                 </>
               ) : (
                 <>
-                  <Link to="/blog" onClick={() => setOpen(false)} className="text-textMuted hover:text-gold text-sm font-mono uppercase tracking-[0.2em]">Blog</Link>
+                  <Link to="/blog" onClick={() => setOpen(false)} className="text-textMuted hover:text-gold text-sm font-mono uppercase tracking-[0.2em]">Essays</Link>
                   <Link to="/about" onClick={() => setOpen(false)} className="text-textMuted hover:text-gold text-sm font-mono uppercase tracking-[0.2em]">Manifesto</Link>
-                  <Link to="/pricing" onClick={() => setOpen(false)} className="text-textMuted hover:text-gold text-sm font-mono uppercase tracking-[0.2em]">Pricing</Link>
+                  <Link to="/pricing" onClick={() => setOpen(false)} className="text-textMuted hover:text-gold text-sm font-mono uppercase tracking-[0.2em]">The Price</Link>
                   <Link to="/login" onClick={() => setOpen(false)} className="text-textMuted hover:text-gold text-sm font-mono uppercase tracking-[0.2em]">Sign in</Link>
                 </>
               )}
@@ -101,12 +101,12 @@ export default function Shell({ children }) {
           <div className="flex items-center gap-3">
             <span aria-hidden="true" className="text-lg leading-none text-[#7E8B91]">⚜</span>
             <span className="font-display text-xl text-cream">NOWCOMMAND</span>
-            <span className="overline text-[10px]">// Robin Angel</span>
+            <span className="overline text-[10px]">Robin Angel</span>
           </div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-textDim">Cast out Mammon. Rule the Increase. Operate in Kairos.</p>
+          <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-textDim">What you carry must be received. The way in, designed.</p>
         </div>
         <div className="max-w-7xl mx-auto mt-8 flex flex-wrap gap-x-6 gap-y-2 text-[11px] font-mono uppercase tracking-[0.25em] text-textDim">
-          <Link to="/faq" className="hover:text-gold">FAQ</Link>
+          <Link to="/faq" className="hover:text-gold">Questions</Link>
           <Link to="/help" className="hover:text-gold">Support</Link>
           <Link to="/legal/privacy" className="hover:text-gold">Privacy</Link>
           <Link to="/legal/terms" className="hover:text-gold">Terms</Link>

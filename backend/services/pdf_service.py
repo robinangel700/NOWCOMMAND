@@ -1,4 +1,4 @@
-"""Generate the Mammon Breaker Activation Codes placeholder PDF."""
+"""Generate The Way In, the first NOWCOMMAND book for the three Keeper roads."""
 import os
 from reportlab.lib.pagesizes import LETTER
 from reportlab.lib.colors import HexColor, white, black
@@ -8,8 +8,8 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, PageBreak
 from reportlab.lib.units import inch
 from reportlab.lib.enums import TA_LEFT, TA_CENTER
 
-OUT_DIR = "/app/backend/static/downloads"
-PDF_PATH = os.path.join(OUT_DIR, "mammon_breaker_activation_codes.pdf")
+OUT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "static", "downloads")
+PDF_PATH = os.path.join(OUT_DIR, "keeper_the_way_in.pdf")
 
 
 def ensure_pdf(force: bool = False) -> str:
@@ -20,7 +20,7 @@ def ensure_pdf(force: bool = False) -> str:
     doc = SimpleDocTemplate(PDF_PATH, pagesize=LETTER,
                             leftMargin=0.9 * inch, rightMargin=0.9 * inch,
                             topMargin=0.9 * inch, bottomMargin=0.9 * inch,
-                            title="The Mammon Breaker Activation Codes")
+                            title="The Way In — NOWCOMMAND")
     styles = getSampleStyleSheet()
     gold = HexColor("#D4AF37")
     cream = HexColor("#14231B")
@@ -51,81 +51,88 @@ def ensure_pdf(force: bool = False) -> str:
         canv.restoreState()
 
     story = []
-    story.append(Paragraph("CODEX 001 // ACTIVATION", over))
-    story.append(Paragraph("The Mammon Breaker<br/>Activation Codes", title))
+    story.append(Paragraph("NOWCOMMAND // THE THREE ROADS", over))
+    story.append(Paragraph("The Way In", title))
     story.append(Spacer(1, 18))
     story.append(Paragraph(
-        "You are not subscribing. You are crossing a threshold. What follows are the seven activations that "
-        "dismantle the spirit of Mammon, evict the spirit of Chronos, and seat you in Kairos &mdash; divine timing.",
+        "What you carry must be received by someone else, and the way in was never designed. "
+        "This book is the first design. It is for the Collector-Patron who must hand on stewardship, "
+        "not only assets; for the Kingdom Steward whose house must stand in their absence; and for "
+        "the Aesthete Worldbuilder whose work is admired and not yet entered.",
         body))
     story.append(Spacer(1, 12))
     story.append(Paragraph(
-        "Read this once tonight. Read it again in the morning. Then keep it on your desk for thirty days.",
+        "Read your road first. Then read the other two, because every Keeper meets all three matters in time.",
         body))
 
     codes = [
-        ("CODE I &mdash; Dominion Recognition",
-         "Money is not your master. It is a courier. Speak to it as a steward speaks to a servant. From this hour, every transaction is an instruction, not a request."),
-        ("CODE II &mdash; Chronos Eviction",
-         "Delay is a spirit, not a circumstance. Name it. Renounce it out loud. Refuse one item from your &lsquo;someday&rsquo; list and execute it before midnight."),
-        ("CODE III &mdash; Kairos Entry",
-         "Stop measuring in calendar units. Start measuring in moments of obedience. The next 24 hours contain a Kairos window &mdash; do not miss it watching the wrong clock."),
-        ("CODE IV &mdash; The Increase Mandate",
-         "You were not born to manage scarcity. You were born to rule over the increase. Identify one stream you have been &lsquo;hoping&rsquo; for and convert it into a decision today."),
-        ("CODE V &mdash; Sovereign Rest",
-         "Hustle is a Mammonic counterfeit. Rest is the throne posture. Schedule 90 minutes of strategic stillness this week. That is when the codes download."),
-        ("CODE VI &mdash; Family Atmosphere",
-         "Your bloodline is listening. Speak over your household by name. Cancel one inherited verdict (e.g. &lsquo;we are always behind&rsquo;) and replace it with the new verdict."),
-        ("CODE VII &mdash; The Compression",
-         "Years of stagnation will compress into sudden acceleration once these codes are operationalized. Expect the timeline to bend. Do not flinch when it does."),
+        ("I &mdash; The Keeper",
+         "A Keeper is not the person who has the most. A Keeper is the person who can be trusted with what they have. "
+         "You already have capacity: money, taste, or payroll. You are not here for rescue. You are here for order, "
+         "beauty, privacy, and a standard that holds."),
+        ("II &mdash; The Exact Problem",
+         "What you carry must pass to someone else. To an heir, a hire, a client, a patron, a child, a successor. "
+         "Today that passing happens by accident, and the accident is teaching people the wrong thing. "
+         "The estate teaches access without duty. The house teaches dependence on the owner. The work teaches admiration without entry."),
+        ("III &mdash; The Collector-Patron",
+         "Acquisition is not stewardship. Name the stages plainly: guest, patron, steward, heir. "
+         "Give the future keeper one small true duty, and let the record, not your hope, say when they are ready for more. "
+         "Hand on the story and the standard with the assets, or the assets will arrive without their meaning."),
+        ("IV &mdash; The Kingdom Steward",
+         "The order of your house must be written, shown, and practiced. Name the stages: guest, learner, trusted, steward. "
+         "Correct with a way back, never with shame. Release people into a standard that holds when you leave the room, "
+         "so the house can survive your hands."),
+        ("V &mdash; The Aesthete Worldbuilder",
+         "Admire is not enter. State the price, the process, and the right person in plain words. "
+         "Let the right one enter with honor and the wrong one leave cleanly. "
+         "You are a source, not a vendor, and the work does not have to shrink to be entered."),
+        ("VI &mdash; One Exact Move",
+         "Choose one matter, one person, and one step. Write the first step down where the right person will see it. "
+         "A designed way in begins smaller than you think and plainer than you want. That is why it works."),
+        ("VII &mdash; One Honest Test",
+         "Give the move thirty days and read the record. Did the duty get carried? Did the rule hold in your absence? "
+         "Could the admirer name the first step? The record will tell the truth without flattery, and the next move will be clear."),
     ]
-    for h, p in codes:
+    for h, p_ in codes:
         story.append(Paragraph(h, h2))
-        story.append(Paragraph(p, body))
+        story.append(Paragraph(p_, body))
 
     story.append(PageBreak())
-    story.append(Paragraph("WHAT TO DO NEXT", h2))
+    story.append(Paragraph("YOUR FIRST WEEK IN THE ROOM", h2))
     story.append(Paragraph(
-        "1. Log into your NOWCOMMAND dashboard.<br/>"
-        "2. Read the One Page Manifesto in the Community Vault.<br/>"
-        "3. Post one sentence in the Weekly Biggest Win thread &mdash; even if your win is just &lsquo;I showed up.&rsquo;<br/>"
-        "4. Wait for Saturday. The drop is already scheduled.",
+        "1. Choose your road in your dashboard.<br/>"
+        "2. Read the manifesto and the house rules.<br/>"
+        "3. Read the first teaching on your road and write one private note.<br/>"
+        "4. On Saturday, the next teaching will be placed in the room.",
         body))
     story.append(Spacer(1, 24))
 
-    # ---- BONUS: The Field Notes (Dominion Over Mammon) appended to the Codes ----
+    # ---- The three roads at a glance ----
     story.append(PageBreak())
-    story.append(Paragraph("BONUS CODEX // THE FIELD NOTES", over))
-    story.append(Paragraph("Dominion Over Mammon<br/>&amp; The Spirit of Delay", title))
+    story.append(Paragraph("THE THREE ROADS // AT A GLANCE", over))
+    story.append(Paragraph("One Room,<br/>Three Roads", title))
     story.append(Spacer(1, 14))
     story.append(Paragraph(
-        "A field guide for the steward who refuses to wait. Mammon is not money &mdash; it is the spirit that "
-        "uses money to enslave. Chronos is its sibling &mdash; the spirit that teaches you to bow to the clock. "
-        "These seven notes evict both.",
+        "One identity, one room, one price. The road changes your first matter and the order of your teachings. "
+        "It never changes the truth of the offer.",
         body))
-    field_notes = [
-        ("I &mdash; Naming the Spirit",
-         "Mammon is recognized by the way it makes you feel: anxious about the future, ashamed of the past, suspicious of generosity. The first act of dominion is naming what you have been bowing to. Once named, it loses its hiding place."),
-        ("II &mdash; Operating in Kairos",
-         "Kairos is the appointed moment when heaven and earth agree. It cannot be scheduled, only recognized. Stay ready, stay obedient, refuse counterfeit urgency. Move when resources align, peace runs underneath, and obedience won't let go."),
-        ("III &mdash; The Stewardship Mind",
-         "Money is a courier carrying instructions. Stewards send money on assignments; servants of Mammon receive money's assignments. Before you tithe your income, tithe your imagination &mdash; rehearse kingdom expansion, not survival."),
-        ("IV &mdash; Sovereign Rest",
-         "Hustle culture is Mammon's liturgy. You will produce more from 4 rested hours than 14 frantic ones. Block 90 minutes this week with no input &mdash; no phone, no podcast, no agenda. That is where the codes download."),
-        ("V &mdash; The Compression",
-         "When you operate from Kairos and stewardship, the timeline bends. Years of stagnation compress into months of acceleration. Do not flinch. Do not negotiate the speed down. Receive it and obey the next instruction."),
-        ("VI &mdash; The Family Atmosphere",
-         "Your bloodline is listening. Speak over your household by name. Cancel one inherited verdict ('we are always behind') and replace it out loud with the new verdict. Atmosphere is the ceiling your children inherit &mdash; raise it on purpose."),
-        ("VII &mdash; The 30-Day Activation",
-         "For thirty days: read the Codes each morning; speak over your household at night; block 90 minutes of stillness weekly; send one instruction to your money daily; refuse one 'someday' item each week and execute it before midnight."),
+    roads = [
+        ("The Collector-Patron",
+         "First matter: possession. What have I been given to keep? The path runs guest, patron, steward, heir. "
+         "The promise is a room worthy of what you keep, and stewardship handed on with the assets."),
+        ("The Kingdom Steward",
+         "First matter: entrustment. What must I release so it holds after me? The path runs guest, learner, trusted, steward. "
+         "The promise is a house that stands, and a standard that holds when you are not in the room."),
+        ("The Aesthete Worldbuilder",
+         "First matter: fascination. How do I make my world encounterable? The path runs admire, approach, enter, receive. "
+         "The promise is a way in worthy of the work, with the work unshrunk."),
     ]
-    for h, p in field_notes:
+    for h, p_ in roads:
         story.append(Paragraph(h, h2))
-        story.append(Paragraph(p, body))
+        story.append(Paragraph(p_, body))
     story.append(Spacer(1, 18))
     story.append(Paragraph(
-        "May your hand be steady, your eye clear, and your timing divine. May the spirit of Mammon find no "
-        "foothold, and the spirit of delay no welcome. &mdash; Robin Angel",
+        "The right people know how to enter. The standard holds when you are not in the room. &mdash; Robin Angel",
         foot))
 
     doc.build(story, onFirstPage=page_decoration, onLaterPages=page_decoration)

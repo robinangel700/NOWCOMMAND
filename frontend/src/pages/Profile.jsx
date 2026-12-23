@@ -29,6 +29,7 @@ export function MyProfile() {
     avatar_url: user?.avatar_url || "", cover_image_url: user?.cover_image_url || "",
     cover_position_y: user?.cover_position_y ?? 50,
     location: user?.location || "", website: user?.website || "",
+    keeper_road: user?.keeper_road || sessionStorage.getItem("keeper_road") || "collector",
   });
   const [busy, setBusy] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -41,13 +42,14 @@ export function MyProfile() {
       avatar_url: user.avatar_url || "", cover_image_url: user.cover_image_url || "",
       cover_position_y: user.cover_position_y ?? 50,
       location: user.location || "", website: user.website || "",
+      keeper_road: user.keeper_road || sessionStorage.getItem("keeper_road") || "collector",
     }));
   }, [user]);
 
   const save = async (e) => {
     e?.preventDefault?.();
     setBusy(true);
-    try { await api.patch("/me/profile", form); await refresh(); toast.success("Profile saved"); }
+    try { await api.patch("/me/profile", form); await refresh(); toast.success("Your place in the room is saved"); }
     catch (e) { console.error("Profile save failed", e); toast.error("Save failed"); } finally { setBusy(false); }
   };
 
@@ -80,9 +82,9 @@ export function MyProfile() {
   return (
     <div className="min-h-screen px-4 sm:px-6 lg:px-10 py-12">
       <div className="max-w-3xl mx-auto">
-        <div className="overline mb-3">// PROFILE</div>
-        <h1 className="font-display text-4xl sm:text-5xl text-cream">Your sovereign presence</h1>
-        <p className="text-textMuted mt-2">Members see this on every post you make.</p>
+        <div className="overline mb-3">YOUR PLACE IN THE ROOM</div>
+        <h1 className="font-display text-4xl sm:text-5xl text-cream">Seen whole, kept private.</h1>
+        <p className="text-textMuted mt-2">Keepers in the room see this beside your words. Members are not listed in public.</p>
 
         <div className="mt-10 panel select-none">
           <div
@@ -120,13 +122,14 @@ export function MyProfile() {
         </div>
 
         <form onSubmit={save} className="mt-8 space-y-5">
-          <div><label className="overline">// DISPLAY NAME</label><input data-testid="profile-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })}/></div>
-          <div><label className="overline">// BIO</label><textarea data-testid="profile-bio" rows={4} value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} placeholder="Who are you, and what are you stepping into?"/></div>
+          <div><label className="overline">YOUR NAME</label><input data-testid="profile-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })}/></div>
+          <div><label className="overline">YOUR ROAD</label><select data-testid="profile-road" value={form.keeper_road} onChange={(e) => setForm({ ...form, keeper_road: e.target.value })}><option value="collector">The Collector-Patron</option><option value="steward">The Kingdom Steward</option><option value="worldbuilder">The Aesthete Worldbuilder</option></select><p className="text-textMuted text-sm mt-2">The road changes your first matter and the order of your teachings. It never changes the price or the standard.</p></div>
+          <div><label className="overline">WHAT YOU KEEP</label><textarea data-testid="profile-bio" rows={4} value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} placeholder="I keep..."/></div>
           <div className="grid sm:grid-cols-2 gap-5">
-            <div><label className="overline">// LOCATION</label><input value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })}/></div>
-            <div><label className="overline">// WEBSITE</label><input value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} placeholder="https://..."/></div>
+            <div><label className="overline">WHERE YOU KEEP IT</label><input value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })}/></div>
+            <div><label className="overline">WEBSITE, IF YOU WISH</label><input value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} placeholder="https://..."/></div>
           </div>
-          <button data-testid="profile-save" type="submit" disabled={busy} className="btn-gold"><Save className="w-4 h-4"/>{busy ? "Saving…" : "Save profile"}</button>
+          <button data-testid="profile-save" type="submit" disabled={busy} className="btn-gold"><Save className="w-4 h-4"/>{busy ? "Saving…" : "Save"}</button>
         </form>
       </div>
     </div>
@@ -156,22 +159,22 @@ export function PublicProfile() {
           )}
         </div>
         <h1 className="font-display text-3xl sm:text-4xl text-cream mt-4">{user.name}</h1>
-        <div className="overline mt-1">{user.role === "admin" ? "ROBIN ANGEL" : user.tier?.toUpperCase()}</div>
+        <div className="overline mt-1">{user.role === "admin" ? "ROBIN ANGEL" : user.keeper_road === "collector" ? "THE COLLECTOR-PATRON" : user.keeper_road === "steward" ? "THE KINGDOM STEWARD" : user.keeper_road === "worldbuilder" ? "THE AESTHETE WORLDBUILDER" : "KEEPER"}</div>
         {user.bio && <p className="text-cream/90 mt-4 leading-relaxed whitespace-pre-wrap">{user.bio}</p>}
         <div className="flex flex-wrap gap-4 text-xs font-mono text-textDim mt-3">
           {user.location && <span>{user.location}</span>}
           {user.website && <a href={user.website} target="_blank" rel="noreferrer" className="text-gold hover:underline">{user.website}</a>}
           <span>Joined {fmt.date(user.created_at)}</span>
         </div>
-        <h2 className="font-display text-2xl text-cream mt-12 mb-4">Recent posts</h2>
+        <h2 className="font-display text-2xl text-cream mt-12 mb-4">Words in the room</h2>
         <div className="space-y-3">
           {posts.map((p) => (
             <div key={p.id} className="panel p-5">
-              <div className="overline mb-2">{p.kind === "win" ? "WIN" : p.kind === "new_drop_announcement" ? "DROP" : "POST"} · {fmt.datetime(p.created_at)}</div>
+              <div className="overline mb-2">{p.kind === "win" ? "WHAT HELD" : p.kind === "new_drop_announcement" ? "SATURDAY TEACHING" : "IN THE ROOM"} · {fmt.datetime(p.created_at)}</div>
               <p className="text-cream/90 whitespace-pre-wrap">{p.body}</p>
             </div>
           ))}
-          {posts.length === 0 && <p className="text-textMuted">No posts yet.</p>}
+          {posts.length === 0 && <p className="text-textMuted">Nothing placed in the room yet.</p>}
         </div>
       </div>
       <div className="h-32"/>
