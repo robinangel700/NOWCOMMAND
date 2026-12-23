@@ -258,6 +258,87 @@ async def _vault_teaser_sweep():
     await db.articles.update_one({"id": a["id"]}, {"$set": {"vault_teaser_sent": True, "vault_teaser_at": now_iso()}})
 
 
+async def _daily_digest():
+    """Send the daily Keeper digest once a day.
+
+    The loop ticks every minute, so the sent date is claimed in settings
+    before any mail goes out. Members who turned the digest off in their
+    notification preferences are skipped, and a quiet day with nothing
+    placed in the room sends nothing.
+    """
+    import html as _html
+
+    db = get_db()
+    now = datetime.now(timezone.utc)
+    today = now.date().isoformat()
+    marker = await db.settings.find_one({"key": "daily_digest"}, {"_id": 0})
+    if marker and (marker.get("value") or {}).get("last_sent_date") == today:
+        return
+    await db.settings.update_one(
+        {"key": "daily_digest"},
+        {"$set": {"value": {"last_sent_date": today}, "updated_at": now_iso()}},
+        upsert=True,
+    )
+
+    since = (now - timedelta(days=1)).isoformat()
+    teaching = await db.drops.find_one(
+        {"published": True}, sort=[("published_at", -1)]
+    )
+    essay = await db.articles.find_one(
+        {"published": True}, sort=[("published_at", -1)]
+    )
+    room_posts = await db.posts.count_documents(
+        {"deleted": {"$ne": True}, "created_at": {"$gte": since}}
+    )
+    if not teaching and not essay and not room_posts:
+        return
+
+    frontend = os.environ.get("FRONTEND_BASE_URL", "")
+    lines = []
+    if teaching:
+        lines.append(
+            "<p>The teaching placed most recently is "
+            f"<strong>{_html.escape(teaching.get('title', 'the Saturday teaching'))}</strong>. "
+            "Read it slowly. Take the one exact move. Let the honest test tell the truth.</p>"
+        )
+    if essay:
+        lines.append(
+            "<p>The newest essay is "
+            f"<strong>{_html.escape(essay.get('title', 'in the library'))}</strong>.</p>"
+        )
+    if room_posts:
+        word = "word" if room_posts == 1 else "words"
+        lines.append(
+            f"<p>The room holds {room_posts} new {word} from the last day. "
+            "What held, stated plainly, teaches everyone who keeps a house.</p>"
+        )
+    lines.append(
+        "<p>What you carry must be received. The standard holds when you "
+        "are not in the room, and the way in is designed one exact move "
+        "at a time.</p>"
+    )
+    body = "".join(lines)
+
+    sent = 0
+    async for u in db.users.find({"tier": {"$in": ["full", "foundational"]}}):
+        if u.get("paused"):
+            continue
+        prefs = u.get("notif_prefs") or {}
+        if prefs.get("member_daily_digest", True) is False:
+            continue
+        if not u.get("email"):
+            continue
+        html = wrap_html(
+            "Today in the room",
+            body,
+            cta_url=f"{frontend}/dashboard" if frontend else "",
+            cta_label="Open your road",
+        )
+        await send_email(u["email"], "NOWCOMMAND. Today in the room", html, kind="daily_digest")
+        sent += 1
+    log.info("Daily digest sent to %s members", sent)
+
+
 async def _loop():
     await ensure_indexes()
     while True:

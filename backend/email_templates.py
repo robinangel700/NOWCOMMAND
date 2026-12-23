@@ -363,12 +363,6 @@ TEMPLATES: Dict[str, Dict] = {
         "fn": _reengagement_step3,
         "variables": ["frontend"],
     },
-    "subscription_resumed": {
-        "label": "Subscription resumed",
-        "trigger": "Stripe webhook 'customer.subscription.resumed'.",
-        "fn": _subscription_resumed,
-        "variables": ["frontend"],
-    },
     "invoice_upcoming": {
         "label": "Renewal heads-up / card expiration",
         "trigger": "Stripe webhook 'invoice.upcoming'.",
