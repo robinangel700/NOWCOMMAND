@@ -30,7 +30,7 @@ export default function Shell({ children }) {
       <nav className="fixed top-0 inset-x-0 z-50 bg-void/90 backdrop-blur-md border-b border-borderGold">
         <div className="max-w-7xl mx-auto px-6 lg:px-10 flex items-center justify-between h-16">
           <Link to="/" data-testid="brand-link" className="flex items-center gap-3 group">
-            <Hourglass className="w-5 h-5 text-gold group-hover:rotate-180 transition-transform duration-700" />
+            <span aria-hidden="true" className="text-[22px] leading-none text-[#7E8B91] drop-shadow-[0_1px_0_rgba(255,255,255,0.9)]">⚜</span>
             <span className="font-display text-2xl tracking-tight text-cream group-hover:text-gold transition-colors">NOWCOMMAND</span>
             <span className="hidden md:inline overline text-[10px] tracking-[0.4em] ml-2">// ROBIN ANGEL</span>
           </Link>
@@ -99,7 +99,7 @@ export default function Shell({ children }) {
       <footer className="border-t border-borderGold mt-32 py-12 px-6 lg:px-10 relative z-10">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-6">
           <div className="flex items-center gap-3">
-            <Hourglass className="w-4 h-4 text-gold" />
+            <span aria-hidden="true" className="text-lg leading-none text-[#7E8B91]">⚜</span>
             <span className="font-display text-xl text-cream">NOWCOMMAND</span>
             <span className="overline text-[10px]">// Robin Angel</span>
           </div>

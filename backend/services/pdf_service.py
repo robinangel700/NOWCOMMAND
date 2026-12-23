@@ -23,15 +23,15 @@ def ensure_pdf(force: bool = False) -> str:
                             title="The Mammon Breaker Activation Codes")
     styles = getSampleStyleSheet()
     gold = HexColor("#D4AF37")
-    cream = HexColor("#F2EFE9")
-    muted = HexColor("#66635D")
+    cream = HexColor("#14231B")
+    muted = HexColor("#46554C")
 
     title = ParagraphStyle("title", parent=styles["Title"], fontName="Times-Bold",
                            fontSize=34, leading=38, alignment=TA_LEFT, textColor=cream)
     over = ParagraphStyle("over", parent=styles["Normal"], fontName="Courier-Bold",
                           fontSize=10, leading=14, textColor=gold, spaceAfter=8)
     h2 = ParagraphStyle("h2", parent=styles["Heading2"], fontName="Times-Bold",
-                        fontSize=18, leading=22, textColor=gold, spaceBefore=18, spaceAfter=8)
+                        fontSize=18, leading=22, textColor=cream, spaceBefore=18, spaceAfter=8)
     body = ParagraphStyle("body", parent=styles["BodyText"], fontName="Helvetica",
                           fontSize=11, leading=16, textColor=cream)
     foot = ParagraphStyle("foot", parent=styles["BodyText"], fontName="Helvetica-Oblique",
@@ -39,7 +39,7 @@ def ensure_pdf(force: bool = False) -> str:
 
     def page_decoration(canv, doc_):
         canv.saveState()
-        canv.setFillColor(black)
+        canv.setFillColor(HexColor("#F3EDE0"))
         canv.rect(0, 0, LETTER[0], LETTER[1], fill=1, stroke=0)
         canv.setStrokeColor(gold)
         canv.setLineWidth(0.5)

@@ -22,27 +22,27 @@ def ensure_pdf(force: bool = False) -> str:
                             title="Dominion Over Mammon & The Spirit of Delay")
     styles = getSampleStyleSheet()
     gold = HexColor("#D4AF37")
-    cream = HexColor("#F2EFE9")
-    muted = HexColor("#A39F98")
+    cream = HexColor("#14231B")
+    muted = HexColor("#46554C")
 
     cover_title = ParagraphStyle("ctitle", parent=styles["Title"], fontName="Times-Bold",
                                  fontSize=46, leading=54, alignment=TA_LEFT, textColor=cream)
     cover_sub = ParagraphStyle("csub", parent=styles["Normal"], fontName="Helvetica-Oblique",
-                               fontSize=14, leading=20, textColor=gold)
+                               fontSize=14, leading=20, textColor=muted)
     over = ParagraphStyle("over", parent=styles["Normal"], fontName="Courier-Bold",
                           fontSize=10, leading=14, textColor=gold, spaceAfter=8)
     chapter = ParagraphStyle("ch", parent=styles["Heading1"], fontName="Times-Bold",
-                             fontSize=28, leading=34, textColor=gold, spaceBefore=24, spaceAfter=12)
+                             fontSize=28, leading=34, textColor=cream, spaceBefore=24, spaceAfter=12)
     h2 = ParagraphStyle("h2", parent=styles["Heading2"], fontName="Times-Bold",
                         fontSize=16, leading=20, textColor=cream, spaceBefore=14, spaceAfter=6)
     body = ParagraphStyle("body", parent=styles["BodyText"], fontName="Helvetica",
                           fontSize=11, leading=17, textColor=cream, spaceAfter=10)
     quote = ParagraphStyle("quote", parent=styles["BodyText"], fontName="Helvetica-Oblique",
-                           fontSize=12, leading=18, textColor=gold, leftIndent=24, spaceAfter=14)
+                           fontSize=12, leading=18, textColor=cream, leftIndent=24, spaceAfter=14)
 
     def page_dec(canv, doc_):
         canv.saveState()
-        canv.setFillColor(black)
+        canv.setFillColor(HexColor("#F3EDE0"))
         canv.rect(0, 0, LETTER[0], LETTER[1], fill=1, stroke=0)
         canv.setStrokeColor(gold)
         canv.setLineWidth(0.5)

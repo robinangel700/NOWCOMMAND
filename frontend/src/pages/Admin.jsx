@@ -718,7 +718,7 @@ function EmailTemplates() {
             <div className="overline mt-8 mb-2">// SUBJECT PREVIEW</div>
             <div className="panel p-3 text-cream">{selected.preview_subject}</div>
             <div className="overline mt-6 mb-2">// HTML PREVIEW</div>
-            <iframe srcDoc={selected.preview_html} title="preview" className="w-full h-[600px] bg-cream"/>
+            <iframe srcDoc={selected.preview_html} title="preview" className="w-full h-[600px] bg-[#FBF8F1]"/>
           </>
         ) : <p className="text-textMuted">Pick a template.</p>}
       </div>
@@ -994,6 +994,9 @@ function BrandTab() {
     if (b.bg_hex) root.style.setProperty("--brand-void", b.bg_hex);
     if (b.surface_hex) root.style.setProperty("--brand-surface", b.surface_hex);
     if (b.border_hex) root.style.setProperty("--brand-border", b.border_hex);
+    if (b.display_font) root.style.setProperty("--brand-display-font", `'${b.display_font}'`);
+    if (b.body_font) root.style.setProperty("--brand-body-font", `'${b.body_font}'`);
+    if (b.mono_font) root.style.setProperty("--brand-mono-font", `'${b.mono_font}'`);
     toast.success("Brand saved · applied live");
   };
   // Auto-derive harmonious ombre when primary changes
@@ -1009,12 +1012,12 @@ function BrandTab() {
     <div>
       <label className="overline">{label}</label>
       <div className="flex items-center gap-3 mt-2">
-        <input type="color" value={b[k] || "#000000"} onChange={(e) => (onChange ? onChange(e.target.value) : setB({ ...b, [k]: e.target.value }))} style={{width:56,height:40,padding:0,border:"1px solid #332D21"}}/>
+        <input type="color" value={b[k] || "#000000"} onChange={(e) => (onChange ? onChange(e.target.value) : setB({ ...b, [k]: e.target.value }))} style={{width:56,height:40,padding:0,border:"1px solid #D8C9A3"}}/>
         <input value={b[k] || ""} onChange={(e) => (onChange ? onChange(e.target.value) : setB({ ...b, [k]: e.target.value }))} className="font-mono" style={{maxWidth:140}}/>
       </div>
     </div>
   );
-  const fontOptions = ["Cormorant Garamond","Outfit","Inter","Playfair Display","Lora","DM Serif Display","Manrope","JetBrains Mono","Space Mono","Crimson Pro"];
+  const fontOptions = ["Felipa","IM Fell French Canon","IBM Plex Mono","Cinzel","Cormorant Garamond","Lato","Inter"];
   const fontField = (k, label) => (
     <div>
       <label className="overline">{label}</label>
@@ -1039,9 +1042,9 @@ function BrandTab() {
       <div className="panel p-5">
         <div className="overline mb-3">// LIVE PREVIEW</div>
         <div style={{background:b.bg_hex,color:b.ink_hex,padding:24,borderRadius:0,border:`1px solid ${b.border_hex}`}}>
-          <div style={{color:b.primary_hex,fontFamily:"JetBrains Mono",letterSpacing:"0.3em",fontSize:11,marginBottom:8}}>// {b.site_name?.toUpperCase()}</div>
-          <div style={{fontFamily:b.display_font || "Cormorant Garamond",fontSize:32,lineHeight:1.1}}>The increase obeys the steward.</div>
-          <button style={{background:b.primary_hex,color:b.bg_hex,padding:"12px 24px",marginTop:16,letterSpacing:"0.12em",textTransform:"uppercase",fontSize:12,fontFamily:b.body_font || "Outfit",border:0}}>Sample button</button>
+          <div style={{color:b.primary_hex,fontFamily:"IBM Plex Mono",letterSpacing:"0.3em",fontSize:11,marginBottom:8}}>// {b.site_name?.toUpperCase()}</div>
+          <div style={{fontFamily:b.display_font || "Felipa",fontSize:32,lineHeight:1.1}}>The increase obeys the steward.</div>
+          <button style={{background:b.primary_hex,color:b.ink_hex,padding:"12px 24px",marginTop:16,letterSpacing:"0.12em",textTransform:"uppercase",fontSize:12,fontFamily:b.body_font || "IM Fell French Canon",border:0}}>Sample button</button>
         </div>
       </div>
       <div className="grid sm:grid-cols-3 gap-5">

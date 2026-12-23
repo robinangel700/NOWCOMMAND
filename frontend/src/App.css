@@ -1,2 +1,2 @@
-/* Reset App-specific styles in favor of index.css */
-.App { min-height: 100vh; background: #0a0a0a; color: #f2efe9; }
+/* App shell follows the Royal Codes ivory, forest, and gold system in index.css. */
+.App { min-height: 100vh; background: #f3ede0; color: #14231b; }

@@ -47,7 +47,7 @@ export default function Landing() {
       {/* HERO */}
       <section className="relative min-h-[92vh] flex items-center overflow-hidden">
         <div className="absolute inset-0">
-          <img src={HERO_IMG} alt="" className="w-full h-full object-cover opacity-30" />
+          <img src={HERO_IMG} alt="" className="w-full h-full object-cover opacity-20 sepia-[0.35]" />
           <div className="absolute inset-0 bg-gradient-to-b from-void/70 via-void/85 to-void" />
         </div>
         <div className="relative max-w-7xl mx-auto px-6 lg:px-10 py-32 grid lg:grid-cols-12 gap-10 items-center">
@@ -58,7 +58,7 @@ export default function Landing() {
               Rule over the <span className="italic">Increase</span>.<br/>
               Operate in <span className="bg-gold-grad">Kairos</span>.
             </h1>
-            <p className="ra-authentic-anglo mt-8 text-lg md:text-xl text-textMuted max-w-2xl leading-relaxed">
+            <p className="mt-8 text-lg md:text-xl text-textMuted max-w-2xl leading-relaxed">
               NOWCOMMAND is the private membership where Robin Angel transmits the codes that evict the spirit of delay,
               dethrone the spirit of money, and seat you in divine timing. <span className="text-cream">You are not subscribing. You are crossing a threshold.</span>
             </p>
@@ -149,7 +149,7 @@ export default function Landing() {
       </section>
 
       {/* WAGER GRID */}
-      <section className="relative py-24 md:py-32 border-t border-borderGold" style={{ backgroundImage: `linear-gradient(rgba(10,10,10,0.85), rgba(10,10,10,0.95)), url(${TEX})`, backgroundSize: "cover", backgroundPosition: "center" }}>
+      <section className="relative py-24 md:py-32 border-t border-borderGold" style={{ backgroundImage: `linear-gradient(rgba(247,243,234,0.90), rgba(243,237,224,0.97)), url(${TEX})`, backgroundSize: "cover", backgroundPosition: "center" }}>
         <div className="max-w-7xl mx-auto px-6 lg:px-10">
           <div className="overline mb-4">// WHY {headlinePrice}</div>
           <h2 className="font-display text-4xl md:text-6xl text-cream leading-[1.05] max-w-4xl">
@@ -185,7 +185,7 @@ export default function Landing() {
             </p>
           </div>
           <div className="lg:col-span-6">
-            <img src={CLOCK} alt="" className="w-full h-[440px] object-cover grayscale brightness-90 contrast-110" />
+            <img src={CLOCK} alt="" className="w-full h-[440px] object-cover grayscale sepia-[0.25] brightness-105 contrast-95 border border-borderGold" />
           </div>
         </div>
         <div className="max-w-7xl mx-auto px-6 lg:px-10 mt-16 grid md:grid-cols-2 lg:grid-cols-4 gap-px bg-borderGold">

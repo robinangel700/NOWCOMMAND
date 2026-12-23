@@ -39,7 +39,7 @@ export function DMInbox() {
                   </div>
                   <div className="text-sm text-textMuted truncate">{t.last_body}</div>
                 </div>
-                {t.unread > 0 && <span className="bg-gold text-void px-2 py-0.5 text-xs font-mono">{t.unread}</span>}
+                {t.unread > 0 && <span className="bg-gold text-[#14231B] px-2 py-0.5 text-xs font-mono">{t.unread}</span>}
               </div>
             </Link>
           ))}
@@ -88,9 +88,9 @@ export function DMThread() {
             const mine = m.sender_id === user?.id;
             return (
               <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
-                <div className={`max-w-[80%] p-3 ${mine ? "bg-gold text-void" : "panel"} rounded-none`}>
-                  <p className={`whitespace-pre-wrap ${mine ? "text-void" : "text-cream/90"}`}>{m.body}</p>
-                  <div className={`text-[10px] font-mono mt-1 ${mine ? "text-void/60" : "text-textDim"}`}>{fmt.datetime(m.created_at)}</div>
+                <div className={`max-w-[80%] p-3 ${mine ? "bg-gold text-[#14231B]" : "panel"} rounded-none`}>
+                  <p className={`whitespace-pre-wrap ${mine ? "text-[#14231B]" : "text-cream/90"}`}>{m.body}</p>
+                  <div className={`text-[10px] font-mono mt-1 ${mine ? "text-[#14231B]/60" : "text-textDim"}`}>{fmt.datetime(m.created_at)}</div>
                 </div>
               </div>
             );

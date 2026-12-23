@@ -231,9 +231,9 @@ def _monthly_summary(ctx: Dict) -> Tuple[str, str]:
         "NOWCOMMAND — Executive Summary",
         wrap_html(
             "Monthly Executive Summary",
-            f"<h3 style='color:#D4AF37;font-family:Cormorant Garamond,serif'>What matters right now</h3><ul>{matters}</ul>"
-            f"<h3 style='color:#D4AF37;font-family:Cormorant Garamond,serif'>What to ignore</h3><ul>{ignore}</ul>"
-            f"<h3 style='color:#D4AF37;font-family:Cormorant Garamond,serif'>The one resource you need</h3>"
+            f"<h3 style='color:#14231B;font-family:Felipa,Georgia,serif;border-bottom:1px solid #D4AF37;padding-bottom:6px'>What matters right now</h3><ul>{matters}</ul>"
+            f"<h3 style='color:#14231B;font-family:Felipa,Georgia,serif;border-bottom:1px solid #D4AF37;padding-bottom:6px'>What to ignore</h3><ul>{ignore}</ul>"
+            f"<h3 style='color:#14231B;font-family:Felipa,Georgia,serif;border-bottom:1px solid #D4AF37;padding-bottom:6px'>The one resource you need</h3>"
             f"<p>{ctx.get('one_resource','')}</p>",
             cta_url=f"{fe}/dashboard",
             cta_label="Open Dashboard",

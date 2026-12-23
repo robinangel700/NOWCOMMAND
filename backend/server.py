@@ -2137,8 +2137,26 @@ async def upload_image(payload: dict, user: dict = Depends(get_current_user)):
 DEFAULT_BRAND = {
     "site_name": "NOWCOMMAND",
     "tagline": "Cast out Mammon. Rule the Increase. Operate in Kairos.",
+    # Only NOWCOMMAND's gold color carries over. The rest follows
+    # unlockroyalcodes.com: ivory parchment, near-black forest ink,
+    # Felipa display lettering, IM Fell French Canon reading type,
+    # and IBM Plex Mono labels. Gold stands where Tiffany blue would.
     "primary_hex": "#D4AF37",
     "primary_hi_hex": "#E5C158",
+    "ink_hex": "#14231B",
+    "bg_hex": "#F3EDE0",
+    "surface_hex": "#FBF8F1",
+    "border_hex": "#D8C9A3",
+    "display_font": "Felipa",
+    "body_font": "IM Fell French Canon",
+    "mono_font": "IBM Plex Mono",
+    "logo_url": "",
+}
+
+# Exact values from the retired dark system. A stored brand that still
+# carries these defaults is migrated to the new system on read, while
+# any genuinely custom admin choice is left alone.
+LEGACY_BRAND_DEFAULTS = {
     "ink_hex": "#F2EFE9",
     "bg_hex": "#0A0A0A",
     "surface_hex": "#121212",
@@ -2146,14 +2164,21 @@ DEFAULT_BRAND = {
     "display_font": "Cormorant Garamond",
     "body_font": "Outfit",
     "mono_font": "JetBrains Mono",
-    "logo_url": "",
 }
+
+
+def _brand_with_defaults(stored):
+    brand = {**DEFAULT_BRAND, **(stored or {})}
+    for key, legacy in LEGACY_BRAND_DEFAULTS.items():
+        if str(brand.get(key, "")).lower() == legacy.lower():
+            brand[key] = DEFAULT_BRAND[key]
+    return brand
 
 @api.get("/public/brand")
 async def public_brand():
     """Public read-only endpoint so frontend can theme without auth."""
     b = await _get_setting("brand") or {}
-    return {**DEFAULT_BRAND, **b}
+    return _brand_with_defaults(b)
 
 
 @api.post("/admin/brand")
@@ -2163,7 +2188,7 @@ async def admin_set_brand(body: BrandIn, user: dict = Depends(get_current_user))
     update = {k: v for k, v in body.model_dump(exclude_unset=True).items() if v is not None}
     current.update(update)
     await _set_setting("brand", current)
-    return {"brand": {**DEFAULT_BRAND, **current}}
+    return {"brand": _brand_with_defaults(current)}
 
 
 @api.get("/admin/pricing")

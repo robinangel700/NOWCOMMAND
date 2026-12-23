@@ -45,6 +45,9 @@ function BrandLoader() {
       if (b.bg_hex) root.style.setProperty("--brand-void", b.bg_hex);
       if (b.surface_hex) root.style.setProperty("--brand-surface", b.surface_hex);
       if (b.border_hex) root.style.setProperty("--brand-border", b.border_hex);
+      if (b.display_font) root.style.setProperty("--brand-display-font", `'${b.display_font}'`);
+      if (b.body_font) root.style.setProperty("--brand-body-font", `'${b.body_font}'`);
+      if (b.mono_font) root.style.setProperty("--brand-mono-font", `'${b.mono_font}'`);
       if (b.site_name) document.title = b.site_name;
     }).catch((e) => { console.error("Brand load failed", e); });
   }, []);
@@ -89,7 +92,7 @@ function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Shell>
-        <Toaster theme="dark" position="top-right" toastOptions={{ style: { background: "#121212", color: "#F2EFE9", border: "1px solid #332D21", borderRadius: 0 } }} />
+        <Toaster theme="light" position="top-right" toastOptions={{ style: { background: "#FBF8F1", color: "#14231B", border: "1px solid #D4AF37", borderRadius: 2, fontFamily: "'IM Fell French Canon', Georgia, serif" } }} />
       </BrowserRouter>
     </AuthProvider>
   );

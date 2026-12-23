@@ -94,7 +94,7 @@ export default function Community() {
             {feed.posts.map((p) => (
               <div key={p.id} data-testid={`post-${p.id}`} className={`panel p-6 ${p.gold_banner ? "border-gold/60" : ""}`}>
                 {p.gold_banner && (
-                  <div className="-m-6 mb-4 px-6 py-2 bg-gold text-void font-mono text-xs tracking-[0.3em] uppercase flex items-center justify-between">
+                  <div className="-m-6 mb-4 px-6 py-2 bg-gold text-[#14231B] font-mono text-xs tracking-[0.3em] uppercase flex items-center justify-between">
                     <span>// NEW DROP · {p.drop_title}</span>
                     {p.drop_id && <Link to={`/drops/${p.drop_id}`} className="hover:underline">Open →</Link>}
                   </div>

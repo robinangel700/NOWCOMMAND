@@ -156,7 +156,7 @@ export function ArticleDetail() {
         </div>
 
         {a.sales_copy_md && (
-          <div className="mt-16 panel p-8 md:p-10 border-gold/40" style={{ borderColor: "#5C4B24" }}>
+          <div className="mt-16 panel p-8 md:p-10 border-gold/40" style={{ borderColor: "#D4AF37" }}>
             <div className="overline mb-3">// FROM ROBIN</div>
             <div className="whitespace-pre-wrap font-body text-cream/95 leading-relaxed text-lg">{a.sales_copy_md}</div>
             <Link to="/pricing" className="btn-gold mt-6">Claim a seat <ArrowRight className="w-4 h-4"/></Link>
